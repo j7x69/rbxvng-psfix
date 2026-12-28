@@ -18,26 +18,45 @@
 
     * { box-sizing: border-box; }
 
+    html, body {
+      overflow-x: hidden;
+      overscroll-behavior: none;
+    }
+
     body {
-      min-height: 100dvh;
+      min-height: 100vh;
+      min-height: 100svh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 24px 16px 36px;
       background: #070a12;
-      overflow-x: hidden;
+      touch-action: pan-y;
     }
 
     body::before { display: none; }
 
-    /* Media layer: source for real edge refraction in Safari/Firefox too */
+    /* Locked to 100lvh so mobile URL bar hide/show NEVER resizes or zooms the wallpaper */
     #wallpaper {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100lvh;
       z-index: 0;
       pointer-events: none;
       background: #070a12 url("./bg.jpg") center 42% / cover no-repeat;
+      transform: translateZ(0);
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      .glass-clear {
+        background-color: rgba(20, 24, 34, 0.34);
+        -webkit-backdrop-filter: saturate(175%) blur(18px);
+        backdrop-filter: saturate(175%) blur(18px);
+      }
     }
 
     #wallpaper::after {
@@ -377,10 +396,10 @@
   <main class="stage">
     <section
       class="glass glass-clear glass-dim panel"
-      data-refract="1.35"
+      data-refract="1.25"
       data-refract-bezel="18"
       data-refract-blur="2.5"
-      data-refract-dispersion="0.06"
+      data-refract-dispersion="0"
       data-refract-source="#wallpaper"
     >
       <div class="panel-head">
@@ -413,10 +432,10 @@
     <details
       class="glass glass-clear glass-dim drawer"
       id="genDetails"
-      data-refract="1.2"
+      data-refract="1.1"
       data-refract-bezel="14"
       data-refract-blur="3"
-      data-refract-dispersion="0.05"
+      data-refract-dispersion="0"
       data-refract-source="#wallpaper"
     >
       <summary>
@@ -457,10 +476,10 @@
 
     <footer
       class="glass glass-clear glass-dim counter-pill"
-      data-refract="1.2"
+      data-refract="1.1"
       data-refract-bezel="14"
       data-refract-blur="2"
-      data-refract-dispersion="0.05"
+      data-refract-dispersion="0"
       data-refract-source="#wallpaper"
     >
       <span class="counter-title">Lượt truy cập</span>
@@ -474,7 +493,15 @@
 
   <div class="glass glass-text toast" id="toast" role="status" aria-live="polite">Đã copy</div>
 
-  <script src="./assets/refraction.js" defer></script>
+  <script>
+    // Only load SVG displacement refraction on desktop pointers; mobile stays locked 60fps with native GPU backdrop-filter
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      const s = document.createElement("script");
+      s.src = "./assets/refraction.js";
+      s.defer = true;
+      document.body.appendChild(s);
+    }
+  </script>
   <script>
     const DEFAULT_ROOM = {
       name: "Blox Fruits — Private Server",
