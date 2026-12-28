@@ -18,9 +18,8 @@
 
     * { box-sizing: border-box; }
 
-    html, body {
-      overflow-x: hidden;
-      overscroll-behavior: none;
+    html {
+      height: auto;
     }
 
     body {
@@ -29,10 +28,9 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       padding: 24px 16px 36px;
       background: #070a12;
-      touch-action: pan-y;
+      overflow-x: clip;
     }
 
     body::before { display: none; }
@@ -71,6 +69,7 @@
       z-index: 1;
       width: 100%;
       max-width: 420px;
+      margin: auto 0;
       display: flex;
       flex-direction: column;
       gap: 12px;
