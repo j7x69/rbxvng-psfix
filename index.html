@@ -289,6 +289,28 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    .counter-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 10px 0 4px;
+    }
+
+    .counter-label {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .counter-wrap img {
+      max-width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+    }
   </style>
 </head>
 <body>
@@ -354,6 +376,15 @@
         <div class="out-box" id="outBox"></div>
       </div>
     </details>
+
+    <footer class="counter-wrap">
+      <span class="counter-label">Lượt truy cập</span>
+      <img
+        src="https://count.getloli.com/@j7x69-rbxvng-psfix?name=j7x69-rbxvng-psfix&theme=moebooru&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=0"
+        alt="Visitor Counter"
+        loading="lazy"
+      />
+    </footer>
   </main>
 
   <div class="toast" id="toast">Đã copy!</div>
