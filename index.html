@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Roblox Quick Join</title>
+  <meta name="theme-color" content="#0b0e14" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-2: #1a2130;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f6fc;
+      --muted: #93a1b8;
+      --accent: #00b06f;
+      --accent-hover: #00c87d;
+      --vng: #e5484d;
+      --global: #3b82f6;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.35);
+      --warn-text: #fbbf24;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 36px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6ee7b7;
+      background: rgba(0, 176, 111, 0.14);
+      border: 1px solid rgba(0, 176, 111, 0.28);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #00d084;
+    }
+
+    .mode-pill {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    h1 {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .inapp-warn {
+      display: none;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .inapp-warn strong { color: #fde68a; }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active { transform: scale(0.985); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #04130c;
+      font-size: 16px;
+      padding: 15px 18px;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-vng {
+      background: rgba(229, 72, 77, 0.14);
+      border: 1px solid rgba(229, 72, 77, 0.35);
+      color: #ff8c90;
+      font-size: 13.5px;
+      padding: 12px 10px;
+    }
+
+    .btn-global {
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      font-size: 13.5px;
+      padding: 12px 10px;
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 12px;
+    }
+
+    .btn-ghost:hover { color: var(--text); }
+
+    .meta {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 15px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    summary::-webkit-details-marker { display: none; }
+
+    summary span.hint {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .gen-body {
+      padding: 0 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    input:focus { border-color: rgba(0, 176, 111, 0.6); }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .out-box {
+      display: none;
+      background: #0d121c;
+      border: 1px solid rgba(0, 176, 111, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #a7f3d0;
+      word-break: break-all;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2937;
+      color: #f9fafb;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <div class="badge-row">
+        <span class="badge"><span class="dot"></span>Quick Join</span>
+        <span class="mode-pill" id="modePill">privateServer</span>
+      </div>
+
+      <h1 id="roomTitle">Blox Fruits — Private Server</h1>
+      <p class="sub">Mở thẳng app Roblox (VNG &amp; Global), không cần load web <code>roblox.com</code>.</p>
+
+      <div class="inapp-warn" id="inAppWarn">
+        <strong>Đang mở trong trình duyệt Zalo / Messenger:</strong> Nếu bấm không nhảy vào app, hãy bấm nút <strong>⋮</strong> (hoặc biểu tượng góc phải) rồi chọn <strong>Mở bằng trình duyệt (Chrome / Safari)</strong>.
+      </div>
+
+      <a id="btnAuto" class="btn btn-primary" href="#">Vào Game Ngay (Tự động)</a>
+
+      <div class="btn-grid">
+        <a id="btnVng" class="btn btn-vng" href="#">Mở Roblox VNG</a>
+        <a id="btnGlobal" class="btn btn-global" href="#">Mở Roblox Global</a>
+      </div>
+
+      <button id="btnCopyDeep" class="btn btn-ghost" type="button">Copy Deep Link (roblox://)</button>
+
+      <div class="meta" id="metaInfo"></div>
+    </section>
+
+    <details id="genDetails">
+      <summary>
+        <span>Tạo link share cho phòng khác</span>
+        <span class="hint">Mở rộng ▾</span>
+      </summary>
+      <div class="gen-body">
+        <div>
+          <label for="inRaw">Dán nhanh link Roblox (share / privateServer / games/start)</label>
+          <input id="inRaw" type="text" placeholder="https://www.roblox.com/games/start?placeId=...&accessCode=..." />
+        </div>
+
+        <div class="row-2">
+          <div>
+            <label for="inPlace">Place ID</label>
+            <input id="inPlace" type="text" placeholder="2753915549" />
+          </div>
+          <div>
+            <label for="inName">Tên phòng (tuỳ chọn)</label>
+            <input id="inName" type="text" placeholder="Blox Fruits VIP" />
+          </div>
+        </div>
+
+        <div>
+          <label for="inCode">Access Code / Link Code / Share Code</label>
+          <input id="inCode" type="text" placeholder="abc08ec5-e319-4784-bc91-..." />
+        </div>
+
+        <div>
+          <label for="inFollow">Hoặc Follow User ID (join theo bạn bè)</label>
+          <input id="inFollow" type="text" placeholder="557821399" />
+        </div>
+
+        <button id="btnGen" class="btn btn-primary" style="margin-bottom:0; padding:12px;" type="button">Tạo &amp; Copy Link Share</button>
+        <div class="out-box" id="outBox"></div>
+      </div>
+    </details>
+  </main>
+
+  <div class="toast" id="toast">Đã copy!</div>
+
+  <script>
+    // Phòng mặc định khi mở thẳng link gốc GitHub Pages (không cần query params)
+    const DEFAULT_ROOM = {
+      name: "Blox Fruits — Private Server",
+      placeId: "2753915549",
+      accessCode: "abc08ec5-e319-4784-bc91-55515786f9a4"
+    };
+
+    const ua = navigator.userAgent || "";
+    const isAndroid = /Android/i.test(ua);
+    const isInApp = /Zalo|FBAN|FBAV|Messenger|Instagram|Line|TikTok|BytedanceWebview/i.test(ua);
+
+    if (isInApp) {
+      document.getElementById("inAppWarn").style.display = "block";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+
+    function getActiveConfig() {
+      const p = new URLSearchParams(window.location.search);
+      const hasParams =
+        p.has("placeId") || p.has("accessCode") || p.has("linkCode") || p.has("code") || p.has("follow");
+
+      if (!hasParams) return { ...DEFAULT_ROOM };
+
+      return {
+        name: p.get("name") || "Roblox Private Server",
+        placeId: p.get("placeId") || "",
+        accessCode: p.get("accessCode") || "",
+        linkCode: p.get("linkCode") || "",
+        code: p.get("code") || "",
+        type: p.get("type") || "Server",
+        follow: p.get("follow") || ""
+      };
+    }
+
+    function buildPathAndMeta(cfg) {
+      if (cfg.code) {
+        return {
+          mode: "share_link",
+          path: `navigation/share_links?code=${encodeURIComponent(cfg.code)}&type=${encodeURIComponent(cfg.type || "Server")}`,
+          meta: [`Share Code: ${cfg.code}`]
+        };
+      }
+      if (cfg.follow) {
+        return {
+          mode: "followUser",
+          path: `experiences/start?followUserId=${encodeURIComponent(cfg.follow)}`,
+          meta: [`Follow UserID: ${cfg.follow}`]
+        };
+      }
+      if (cfg.placeId && cfg.accessCode) {
+        return {
+          mode: "accessCode",
+          path: `experiences/start?placeId=${encodeURIComponent(cfg.placeId)}&accessCode=${encodeURIComponent(cfg.accessCode)}`,
+          meta: [`Place ID: ${cfg.placeId}`, `Access Code: ${cfg.accessCode}`]
+        };
+      }
+      if (cfg.placeId && cfg.linkCode) {
+        return {
+          mode: "linkCode",
+          path: `experiences/start?placeId=${encodeURIComponent(cfg.placeId)}&linkCode=${encodeURIComponent(cfg.linkCode)}`,
+          meta: [`Place ID: ${cfg.placeId}`, `Link Code: ${cfg.linkCode}`]
+        };
+      }
+      return {
+        mode: "placeId",
+        path: `experiences/start?placeId=${encodeURIComponent(cfg.placeId || DEFAULT_ROOM.placeId)}`,
+        meta: [`Place ID: ${cfg.placeId || DEFAULT_ROOM.placeId}`]
+      };
+    }
+
+    function makeUrls(path) {
+      const autoUrl = `roblox://${path}`;
+      const vngUrl = isAndroid
+        ? `intent://${path}#Intent;scheme=roblox;package=com.roblox.client.vnggames;end`
+        : `robloxvng://${path}`;
+      const globalUrl = isAndroid
+        ? `intent://${path}#Intent;scheme=roblox;package=com.roblox.client;end`
+        : `robloxglobal://${path}`;
+      return { autoUrl, vngUrl, globalUrl };
+    }
+
+    const cfg = getActiveConfig();
+    const { mode, path, meta } = buildPathAndMeta(cfg);
+    const urls = makeUrls(path);
+
+    document.getElementById("roomTitle").textContent = cfg.name;
+    document.getElementById("modePill").textContent = mode;
+    document.getElementById("btnAuto").href = urls.autoUrl;
+    document.getElementById("btnVng").href = urls.vngUrl;
+    document.getElementById("btnGlobal").href = urls.globalUrl;
+    document.getElementById("metaInfo").innerHTML = meta.map((line) => `<div>${line}</div>`).join("");
+
+    document.getElementById("btnCopyDeep").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(urls.autoUrl);
+        showToast("Đã copy Deep Link!");
+      } catch {
+        prompt("Copy link bên dưới:", urls.autoUrl);
+      }
+    });
+
+    // Bộ parse nhanh link Roblox dán vào
+    document.getElementById("inRaw").addEventListener("input", (e) => {
+      const raw = e.target.value.trim();
+      if (!raw) return;
+      try {
+        const u = new URL(raw.startsWith("http") || raw.startsWith("roblox") ? raw : "https://" + raw);
+        const q = u.searchParams;
+        const pathMatch = u.pathname.match(/\/games\/(\d+)/);
+        const placeId = q.get("placeId") || (pathMatch ? pathMatch[1] : "");
+        const accessCode = q.get("accessCode") || "";
+        const linkCode = q.get("privateServerLinkCode") || q.get("linkCode") || "";
+        const shareCode = q.get("code") || "";
+        const follow = q.get("followUserId") || q.get("follow") || "";
+
+        if (placeId) document.getElementById("inPlace").value = placeId;
+        if (accessCode || linkCode || shareCode) {
+          document.getElementById("inCode").value = accessCode || linkCode || shareCode;
+        }
+        if (follow) document.getElementById("inFollow").value = follow;
+      } catch {}
+    });
+
+    document.getElementById("btnGen").addEventListener("click", async () => {
+      const raw = document.getElementById("inRaw").value.trim();
+      const placeId = document.getElementById("inPlace").value.trim();
+      const codeVal = document.getElementById("inCode").value.trim();
+      const follow = document.getElementById("inFollow").value.trim();
+      const name = document.getElementById("inName").value.trim();
+
+      const out = new URL(window.location.origin + window.location.pathname);
+
+      if (follow) {
+        out.searchParams.set("follow", follow);
+      } else if (raw.includes("/share") && codeVal) {
+        out.searchParams.set("code", codeVal);
+        out.searchParams.set("type", "Server");
+      } else if (placeId && codeVal) {
+        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(codeVal);
+        out.searchParams.set("placeId", placeId);
+        out.searchParams.set(isUuid ? "accessCode" : "linkCode", codeVal);
+      } else if (placeId) {
+        out.searchParams.set("placeId", placeId);
+      } else {
+        showToast("Nhập Place ID hoặc dán link trước!");
+        return;
+      }
+
+      if (name) out.searchParams.set("name", name);
+
+      const finalUrl = out.toString();
+      const outBox = document.getElementById("outBox");
+      outBox.textContent = finalUrl;
+      outBox.style.display = "block";
+
+      try {
+        await navigator.clipboard.writeText(finalUrl);
+        showToast("Đã tạo & copy link share!");
+      } catch {
+        showToast("Đã tạo link! Copy ở ô xanh bên dưới.");
+      }
+    });
+  </script>
+</body>
+</html>
