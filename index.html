@@ -10,8 +10,8 @@
       --bg: #060a11;
       --text: #f5f8ff;
       --muted: rgba(214, 226, 245, 0.72);
-      --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.08) 100%);
-      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-bg: linear-gradient(145deg, rgba(14, 22, 38, 0.44) 0%, rgba(10, 16, 30, 0.28) 55%, rgba(18, 28, 48, 0.38) 100%);
+      --glass-border: rgba(255, 255, 255, 0.26);
       --glass-shadow:
         0 24px 56px rgba(0, 0, 0, 0.55),
         inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
@@ -38,73 +38,25 @@
       position: relative;
     }
 
-    /* Ambient luminous background so liquid glass actually refracts light */
+    /* Full-bleed artwork background behind Liquid Glass */
     .ambient {
       position: fixed;
       inset: 0;
       z-index: 0;
       overflow: hidden;
       pointer-events: none;
-      background:
-        radial-gradient(circle at 18% 20%, rgba(0, 196, 130, 0.22), transparent 46%),
-        radial-gradient(circle at 84% 78%, rgba(37, 137, 255, 0.24), transparent 48%),
-        radial-gradient(circle at 50% 50%, #09111e 0%, #05080f 100%);
+      background: #060a11 url("./bg.jpg") center 42% / cover no-repeat;
+      transform: scale(1.02);
     }
 
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(64px);
-      opacity: 0.7;
-      will-change: transform;
-      animation: drift 16s ease-in-out infinite alternate;
-    }
-
-    .orb-1 {
-      width: 340px;
-      height: 340px;
-      top: -80px;
-      left: -70px;
-      background: radial-gradient(circle, #00e396 0%, #008f68 55%, transparent 75%);
-    }
-
-    .orb-2 {
-      width: 380px;
-      height: 380px;
-      bottom: -110px;
-      right: -80px;
-      background: radial-gradient(circle, #38bdf8 0%, #1d4ed8 58%, transparent 75%);
-      animation-delay: -6s;
-      animation-duration: 20s;
-    }
-
-    .orb-3 {
-      width: 240px;
-      height: 240px;
-      top: 42%;
-      left: 58%;
-      background: radial-gradient(circle, #fb7185 0%, #be123c 55%, transparent 75%);
-      opacity: 0.35;
-      animation-delay: -11s;
-      animation-duration: 18s;
-    }
-
-    @keyframes drift {
-      0%   { transform: translate3d(0, 0, 0) scale(1); }
-      50%  { transform: translate3d(28px, -24px, 0) scale(1.08); }
-      100% { transform: translate3d(-22px, 26px, 0) scale(0.95); }
-    }
-
-    /* Subtle refraction grid behind glass */
+    /* Subtle dark vignette so text & glass edges stay crisp */
     .ambient::after {
       content: "";
       position: absolute;
       inset: 0;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-      background-size: 42px 42px;
-      mask-image: radial-gradient(circle at 50% 45%, black 25%, transparent 80%);
+      background:
+        radial-gradient(circle at 50% 42%, rgba(6, 11, 22, 0.18) 0%, rgba(4, 8, 16, 0.62) 100%),
+        linear-gradient(180deg, rgba(4, 8, 16, 0.35) 0%, rgba(4, 8, 16, 0.15) 45%, rgba(4, 8, 16, 0.55) 100%);
     }
 
     .wrap {
@@ -474,11 +426,7 @@
   </style>
 </head>
 <body>
-  <div class="ambient" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
+  <div class="ambient" aria-hidden="true"></div>
 
   <main class="wrap">
     <section class="glass card" data-glass>
