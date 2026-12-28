@@ -339,30 +339,221 @@
       word-break: break-all;
     }
 
-    /* Visitor counter capsule — sentence case, clear glass with real bend */
-    .counter-pill {
+    /* Info & visitor counter capsule */
+    .info-panel {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      padding: 12px 18px 14px;
+      gap: 12px;
+      padding: 16px 18px 16px;
       border-radius: 22px;
       box-shadow:
         inset 0 0.5px 0 rgba(255, 255, 255, 0.34),
         0 12px 32px rgba(0, 0, 0, 0.36);
     }
 
-    .counter-title {
+    .info-title {
+      font-size: var(--t-subhead);
+      line-height: var(--lh-subhead);
+      font-weight: 600;
+      color: var(--label);
+    }
+
+    .info-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .info-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 0;
+      border-radius: var(--r-pill);
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
+      color: var(--label);
+      font-family: var(--font);
       font-size: var(--t-footnote);
       line-height: var(--lh-footnote);
       font-weight: 500;
-      color: rgba(245, 245, 247, 0.76);
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform var(--dur-fast) var(--ease-spring),
+                  background-color var(--dur-normal) var(--ease-out);
     }
 
-    .counter-pill img {
+    .info-btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .info-btn:active { transform: scale(0.95); }
+    .info-btn svg { width: 15px; height: 15px; flex: none; opacity: 0.92; }
+
+    .counter-box {
+      display: flex;
+      justify-content: center;
+      padding-top: 2px;
+    }
+
+    .counter-box img {
       max-width: 100%;
       height: auto;
       image-rendering: pixelated;
+    }
+
+    /* VietQR centered modal with full-screen blur backdrop */
+    .qr-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      background: rgba(4, 7, 14, 0.72);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      backdrop-filter: blur(18px) saturate(140%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity var(--dur-normal) var(--ease-out),
+                  visibility var(--dur-normal) var(--ease-out);
+    }
+
+    .qr-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .qr-modal {
+      width: 100%;
+      max-width: 360px;
+      border-radius: 28px;
+      padding: 18px 18px 20px;
+      box-shadow:
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.42),
+        0 28px 64px rgba(0, 0, 0, 0.65);
+      transform: scale(0.94) translateY(8px);
+      transition: transform var(--dur-normal) var(--ease-spring);
+    }
+
+    .qr-backdrop.open .qr-modal {
+      transform: scale(1) translateY(0);
+    }
+
+    .qr-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .qr-brands {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-vietqr {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      background: rgba(255, 255, 255, 0.94);
+      color: #C8102E;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-vietqr span { color: #1D1D1F; }
+
+    .brand-napas {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      background: rgba(255, 255, 255, 0.94);
+      color: #005BAA;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-napas em {
+      font-style: normal;
+      color: #00A651;
+      font-weight: 800;
+    }
+
+    .qr-close {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: var(--r-pill);
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--label);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-out),
+                  transform var(--dur-fast) var(--ease-spring);
+    }
+
+    .qr-close:hover { background: rgba(255, 255, 255, 0.22); }
+    .qr-close:active { transform: scale(0.92); }
+
+    .qr-card-surface {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 14px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+    }
+
+    .qr-card-surface img {
+      width: 100%;
+      max-width: 268px;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .qr-owner {
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .qr-owner-name {
+      font-size: var(--t-headline);
+      line-height: var(--lh-headline);
+      font-weight: 600;
+      color: var(--label);
+    }
+
+    .qr-owner-sub {
+      margin-top: 2px;
+      font-size: var(--t-footnote);
+      line-height: var(--lh-footnote);
+      color: rgba(245, 245, 247, 0.74);
+    }
+
+    .qr-actions {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
 
     .toast {
@@ -474,21 +665,88 @@
     </details>
 
     <footer
-      class="glass glass-clear glass-dim counter-pill"
+      class="glass glass-clear glass-dim info-panel"
       data-refract="1.1"
       data-refract-bezel="14"
       data-refract-blur="2"
       data-refract-dispersion="0"
       data-refract-source="#wallpaper"
     >
-      <span class="counter-title">Lượt truy cập</span>
-      <img
-        src="https://count.getloli.com/@j7x69-rbxvng-psfix?name=j7x69-rbxvng-psfix&theme=moebooru&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=0"
-        alt="Visitor Counter"
-        loading="lazy"
-      />
+      <div class="info-title">Info</div>
+
+      <div class="info-actions">
+        <a
+          class="info-btn"
+          href="https://github.com/sponsors/j7x69"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+          </svg>
+          <span>Sponsor Me</span>
+        </a>
+
+        <button class="info-btn" id="btnVietQR" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h7" />
+          </svg>
+          <span>VietQR</span>
+        </button>
+
+        <a
+          class="info-btn"
+          href="https://discord.gg/2PzgaEcJWJ"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.27 18.27 0 0 0-5.49 0c-.16-.4-.41-.88-.62-1.26a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.89 1.52.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13c.13-.09.25-.19.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01c.12.1.25.2.37.29a.08.08 0 0 1-.01.13 12.3 12.3 0 0 1-1.87.89.08.08 0 0 0-.04.11c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .08.03 19.83 19.83 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42Z" />
+          </svg>
+          <span>Discord</span>
+        </a>
+      </div>
+
+      <div class="hairline" style="margin: 2px 0;" role="separator"></div>
+
+      <div class="counter-box">
+        <img
+          src="https://count.getloli.com/@j7x69-rbxvng-psfix?name=j7x69-rbxvng-psfix&theme=moebooru&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=0"
+          alt="Visitor Counter"
+          loading="lazy"
+        />
+      </div>
     </footer>
   </main>
+
+  <div class="qr-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrOwnerName">
+    <div class="glass glass-text qr-modal">
+      <div class="qr-top">
+        <div class="qr-brands">
+          <span class="brand-vietqr">Viet<span>QR</span></span>
+          <span class="brand-napas">napas <em>247</em></span>
+        </div>
+        <button class="qr-close" id="btnCloseQR" type="button" aria-label="Đóng">×</button>
+      </div>
+
+      <div class="qr-card-surface">
+        <img src="./vietqr.png" alt="Mã VietQR VU ANH DUC" />
+      </div>
+
+      <div class="qr-owner">
+        <div class="qr-owner-name" id="qrOwnerName">VU ANH DUC</div>
+        <div class="qr-owner-sub">Ngân hàng TMCP Quân đội (MB) · Nội dung: doletme</div>
+      </div>
+
+      <div class="qr-actions">
+        <a class="btn-pill btn-primary" style="min-height:44px; font-size:14px;" href="./vietqr.png" download="vietqr-vuanhduc.png">Lưu ảnh QR</a>
+        <button class="btn-pill btn-secondary" id="btnCloseQR2" type="button">Đóng</button>
+      </div>
+    </div>
+  </div>
 
   <div class="glass glass-text toast" id="toast" role="status" aria-live="polite">Đã copy</div>
 
@@ -651,6 +909,24 @@
       } catch {
         prompt("Copy link bên dưới:", urls.autoUrl);
       }
+    });
+
+    // VietQR modal open/close
+    const qrModal = document.getElementById("qrModal");
+    function openQR() {
+      qrModal.classList.add("open");
+    }
+    function closeQR() {
+      qrModal.classList.remove("open");
+    }
+    document.getElementById("btnVietQR").addEventListener("click", openQR);
+    document.getElementById("btnCloseQR").addEventListener("click", closeQR);
+    document.getElementById("btnCloseQR2").addEventListener("click", closeQR);
+    qrModal.addEventListener("click", (e) => {
+      if (e.target === qrModal) closeQR();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && qrModal.classList.contains("open")) closeQR();
     });
 
     // Re-compute refraction map when <details> expands/collapses
