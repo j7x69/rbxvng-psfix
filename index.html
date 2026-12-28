@@ -453,44 +453,11 @@
       margin-bottom: 14px;
     }
 
-    .qr-brands {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand-vietqr {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: var(--r-pill);
-      background: rgba(255, 255, 255, 0.94);
-      color: #C8102E;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-vietqr span { color: #1D1D1F; }
-
-    .brand-napas {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      border-radius: var(--r-pill);
-      background: rgba(255, 255, 255, 0.94);
-      color: #005BAA;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-napas em {
-      font-style: normal;
-      color: #00A651;
-      font-weight: 800;
+    .qr-heading {
+      font-size: var(--t-headline);
+      line-height: var(--lh-headline);
+      font-weight: 600;
+      color: var(--label);
     }
 
     .qr-close {
@@ -515,19 +482,86 @@
     .qr-card-surface {
       background: #FFFFFF;
       border-radius: 20px;
-      padding: 14px 14px 12px;
+      padding: 18px 18px 15px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     }
 
-    .qr-card-surface img {
+    .qr-frame {
       width: 100%;
-      max-width: 268px;
+      max-width: 248px;
+      padding: 4px;
+      border: 1.5px solid #1C3D82;
+      background: #FFFFFF;
+    }
+
+    .qr-frame img {
+      width: 100%;
       height: auto;
       display: block;
-      border-radius: 10px;
+    }
+
+    /* Official VietQR bottom brand strip: napas 247 | MB | VIETQR */
+    .qr-brand-strip {
+      margin-top: 13px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      user-select: none;
+    }
+
+    .qr-brand-div {
+      width: 1px;
+      height: 18px;
+      background: rgba(28, 61, 130, 0.35);
+      flex: none;
+    }
+
+    .logo-napas {
+      font-size: 14px;
+      font-weight: 800;
+      font-style: italic;
+      letter-spacing: -0.03em;
+      color: #1C3D82;
+      white-space: nowrap;
+    }
+
+    .logo-napas .n24 { color: #009ADE; font-weight: 800; }
+    .logo-napas .n7  { color: #7AC143; font-weight: 800; }
+
+    .logo-mb {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #141ED2;
+      white-space: nowrap;
+    }
+
+    .logo-vietqr {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .logo-vietqr .v-iet { color: #E51937; }
+    .logo-vietqr .v-qr  { color: #1C3D82; }
+    .logo-vietqr .v-tm  {
+      font-size: 7px;
+      font-weight: 700;
+      color: #1C3D82;
+      align-self: flex-start;
+      margin-top: 1px;
     }
 
     .qr-owner {
@@ -546,7 +580,7 @@
       margin-top: 2px;
       font-size: var(--t-footnote);
       line-height: var(--lh-footnote);
-      color: rgba(245, 245, 247, 0.74);
+      color: rgba(245, 245, 247, 0.78);
     }
 
     .qr-actions {
@@ -725,20 +759,37 @@
   <div class="qr-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrOwnerName">
     <div class="glass glass-text qr-modal">
       <div class="qr-top">
-        <div class="qr-brands">
-          <span class="brand-vietqr">Viet<span>QR</span></span>
-          <span class="brand-napas">napas <em>247</em></span>
-        </div>
+        <span class="qr-heading">Chuyển khoản VietQR</span>
         <button class="qr-close" id="btnCloseQR" type="button" aria-label="Đóng">×</button>
       </div>
 
       <div class="qr-card-surface">
-        <img src="./vietqr.png" alt="Mã VietQR VU ANH DUC" />
+        <div class="qr-frame">
+          <img src="./vietqr-code.png" alt="Mã VietQR VU ANH DUC" />
+        </div>
+
+        <div class="qr-brand-strip" aria-label="Napas 247, MB Bank, VietQR">
+          <span class="logo-napas">napas <span class="n24">24</span><span class="n7">7</span></span>
+          <span class="qr-brand-div" aria-hidden="true"></span>
+          <span class="logo-mb">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="#E51937" aria-hidden="true">
+              <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
+            </svg>
+            MB
+          </span>
+          <span class="qr-brand-div" aria-hidden="true"></span>
+          <span class="logo-vietqr">
+            <svg width="16" height="14" viewBox="0 0 24 20" fill="none" aria-hidden="true">
+              <path d="M2.5 3.5L10.8 17.2C11.4 18.2 12.6 18.2 13.2 17.2L21.5 3.5" stroke="#E51937" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span class="v-iet">IET</span><span class="v-qr">QR</span><span class="v-tm">TM</span>
+          </span>
+        </div>
       </div>
 
       <div class="qr-owner">
         <div class="qr-owner-name" id="qrOwnerName">VU ANH DUC</div>
-        <div class="qr-owner-sub">Ngân hàng TMCP Quân đội (MB) · Nội dung: doletme</div>
+        <div class="qr-owner-sub">STK: 086*****113 · Nội dung CK: doletme</div>
       </div>
 
       <div class="qr-actions">
