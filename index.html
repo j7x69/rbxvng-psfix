@@ -958,11 +958,9 @@
         const shareCode = q.get("code") || "";
         const follow = q.get("followUserId") || q.get("follow") || "";
 
-        if (placeId) document.getElementById("inPlace").value = placeId;
-        if (accessCode || linkCode || shareCode) {
-          document.getElementById("inCode").value = accessCode || linkCode || shareCode;
-        }
-        if (follow) document.getElementById("inFollow").value = follow;
+        document.getElementById("inPlace").value = placeId;
+        document.getElementById("inCode").value = accessCode || linkCode || shareCode;
+        document.getElementById("inFollow").value = follow;
       } catch {}
     });
 
@@ -973,15 +971,18 @@
       const follow = document.getElementById("inFollow").value.trim();
       const name = document.getElementById("inName").value.trim();
 
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(codeVal);
       const out = new URL(window.location.origin + window.location.pathname);
 
       if (follow) {
         out.searchParams.set("follow", follow);
-      } else if ((raw.includes("/share") || (!placeId && codeVal)) && codeVal) {
+      } else if (isUuid && !placeId) {
+        showToast("Access Code (UUID) bắt buộc phải có Place ID");
+        return;
+      } else if ((raw.includes("/share") || (!placeId && codeVal && !isUuid)) && codeVal) {
         out.searchParams.set("code", codeVal);
         out.searchParams.set("type", "Server");
       } else if (placeId && codeVal) {
-        const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(codeVal);
         out.searchParams.set("placeId", placeId);
         out.searchParams.set(isUuid ? "accessCode" : "linkCode", codeVal);
       } else if (placeId) {
