@@ -1,360 +1,305 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Roblox Quick Join</title>
-  <meta name="theme-color" content="#070b12" />
+  <meta name="theme-color" content="#0b0e14" />
+  <link rel="stylesheet" href="./assets/tokens.css" />
   <style>
-    :root {
-      --bg: #060a11;
-      --text: #f5f8ff;
-      --muted: rgba(214, 226, 245, 0.72);
-      --glass-bg: linear-gradient(145deg, rgba(14, 22, 38, 0.44) 0%, rgba(10, 16, 30, 0.28) 55%, rgba(18, 28, 48, 0.38) 100%);
-      --glass-border: rgba(255, 255, 255, 0.26);
-      --glass-shadow:
-        0 24px 56px rgba(0, 0, 0, 0.55),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.10),
-        inset 1px 0 1px rgba(255, 255, 255, 0.16);
-      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-      --radius: 26px;
+    :root[data-theme='dark'] {
+      --tint: #0A84FF;
+      --tint-hover: #3399FF;
+      --on-tint: #FFFFFF;
+      --rim-1: rgba(255, 255, 255, 0.58);
+      --rim-2: rgba(255, 255, 255, 0.08);
+      --rim-3: rgba(255, 255, 255, 0.28);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
-      color: var(--text);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px 16px 40px;
-      line-height: 1.5;
+      padding: 24px 16px 36px;
+      background: #070a12;
       overflow-x: hidden;
-      position: relative;
     }
 
-    /* Full-bleed artwork background behind Liquid Glass */
-    .ambient {
+    body::before { display: none; }
+
+    /* Media layer: source for real edge refraction in Safari/Firefox too */
+    #wallpaper {
       position: fixed;
       inset: 0;
       z-index: 0;
-      overflow: hidden;
       pointer-events: none;
-      background: #060a11 url("./bg.jpg") center 42% / cover no-repeat;
-      transform: scale(1.02);
+      background: #070a12 url("./bg.jpg") center 42% / cover no-repeat;
     }
 
-    /* Subtle dark vignette so text & glass edges stay crisp */
-    .ambient::after {
+    #wallpaper::after {
       content: "";
       position: absolute;
       inset: 0;
-      background:
-        radial-gradient(circle at 50% 42%, rgba(6, 11, 22, 0.18) 0%, rgba(4, 8, 16, 0.62) 100%),
-        linear-gradient(180deg, rgba(4, 8, 16, 0.35) 0%, rgba(4, 8, 16, 0.15) 45%, rgba(4, 8, 16, 0.55) 100%);
+      background: radial-gradient(circle at 50% 42%, rgba(6, 10, 20, 0.08) 0%, rgba(4, 7, 15, 0.52) 100%);
     }
 
-    .wrap {
+    .stage {
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 440px;
+      max-width: 420px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
-    /* Liquid Glass Surface */
-    .glass {
-      position: relative;
-      background: var(--glass-bg);
-      border: 1px solid var(--glass-border);
-      border-radius: var(--radius);
-      box-shadow: var(--glass-shadow);
-      backdrop-filter: blur(26px) saturate(190%) brightness(1.06);
-      -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.06);
-      overflow: hidden;
+    /* Main Liquid Glass panel: Clear variant + Apple 35% dimming over rich media */
+    .panel {
+      border-radius: 28px;
+      padding: 22px 20px 18px;
+      box-shadow:
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.42),
+        0 18px 48px rgba(0, 0, 0, 0.45),
+        0 2px 6px rgba(0, 0, 0, 0.28);
     }
 
-    /* Interactive specular sheen following pointer */
-    .glass::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: radial-gradient(
-        320px circle at var(--mx, 50%) var(--my, 15%),
-        rgba(255, 255, 255, 0.22),
-        rgba(255, 255, 255, 0.04) 40%,
-        transparent 70%
-      );
-      pointer-events: none;
-      opacity: 0.9;
-      transition: opacity 0.25s ease;
-    }
-
-    /* Top liquid lens highlight bar */
-    .glass::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 10%;
-      right: 10%;
-      height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
-      pointer-events: none;
-    }
-
-    .card {
-      padding: 24px 22px 22px;
-    }
-
-    .badge-row {
+    .panel-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 14px;
     }
 
-    .badge {
+    .status-chip {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      font-size: 12px;
-      font-weight: 700;
-      color: #a7f3d0;
-      background: rgba(0, 208, 132, 0.16);
-      border: 1px solid rgba(110, 231, 183, 0.35);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
       padding: 5px 12px;
-      border-radius: 999px;
-      backdrop-filter: blur(12px);
+      border-radius: var(--r-pill);
+      background: rgba(255, 255, 255, 0.10);
+      font-size: var(--t-caption-1);
+      line-height: var(--lh-caption-1);
+      font-weight: 600;
+      color: var(--label);
     }
 
-    .dot {
+    .status-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #34d399;
-      box-shadow: 0 0 10px #34d399;
+      background: var(--sys-green);
     }
 
-    .mode-pill {
-      font-size: 11px;
-      color: var(--muted);
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    .mode-tag {
+      font-size: var(--t-caption-1);
+      line-height: var(--lh-caption-1);
+      font-weight: 500;
+      color: rgba(245, 245, 247, 0.72);
+      font-family: var(--font-mono);
     }
 
     h1 {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      margin-bottom: 6px;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      margin: 0 0 6px;
+      font-size: var(--t-title-2);
+      line-height: var(--lh-title-2);
+      font-weight: 600;
+      letter-spacing: var(--tr-title);
+      color: var(--label);
     }
 
-    .sub {
-      font-size: 13.5px;
-      color: var(--muted);
-      margin-bottom: 20px;
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: var(--t-subhead);
+      line-height: var(--lh-subhead);
+      font-weight: 400;
+      color: rgba(245, 245, 247, 0.78);
     }
 
-    .sub code {
-      color: #e2ecff;
-      background: rgba(255, 255, 255, 0.09);
+    .subtitle code {
+      font-family: var(--font-mono);
+      font-size: var(--t-footnote);
       padding: 1px 6px;
       border-radius: 6px;
-      font-size: 12.5px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--label);
     }
 
-    .inapp-warn {
+    .inapp-banner {
       display: none;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(251, 191, 36, 0.4);
-      color: #fde68a;
-      border-radius: 16px;
-      padding: 12px 14px;
-      font-size: 13px;
       margin-bottom: 16px;
-      backdrop-filter: blur(12px);
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(255, 146, 48, 0.18);
+      font-size: var(--t-footnote);
+      line-height: var(--lh-footnote);
+      color: #FFE4C2;
     }
 
-    /* Liquid Glass Buttons with Spring Physics */
-    .btn {
-      position: relative;
-      width: 100%;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      border-radius: 18px;
-      font-weight: 700;
-      cursor: pointer;
+    .inapp-banner strong { font-weight: 600; color: #FFFFFF; }
+
+    /* Action stack: ONE tinted primary action, neutral glass secondary pills */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: var(--r-pill);
+      font-family: var(--font);
+      font-size: var(--t-callout);
+      line-height: var(--lh-callout);
+      font-weight: 600;
       text-decoration: none;
-      overflow: hidden;
-      transition: transform 0.32s var(--spring), box-shadow 0.25s ease, background 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
       -webkit-tap-highlight-color: transparent;
-      backdrop-filter: blur(18px) saturate(180%);
-      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      transition: transform var(--dur-fast) var(--ease-spring),
+                  background-color var(--dur-normal) var(--ease-out),
+                  opacity var(--dur-fast) var(--ease-out);
     }
 
-    .btn::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(255, 255, 255, 0.1) 100%);
-      pointer-events: none;
-    }
-
-    .btn:hover {
-      transform: translateY(-2px) scale(1.015);
-    }
-
-    .btn:active {
-      transform: scale(0.955);
-      transition-duration: 0.1s;
+    .btn-pill:active {
+      transform: scale(0.965);
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, rgba(16, 226, 146, 0.86), rgba(0, 176, 111, 0.78));
-      border-color: rgba(167, 243, 208, 0.65);
-      color: #031a11;
-      font-size: 16px;
-      padding: 16px 20px;
-      margin-bottom: 11px;
+      background: var(--tint);
+      color: var(--on-tint);
       box-shadow:
-        0 12px 30px rgba(0, 208, 132, 0.32),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.75),
-        inset 0 -2px 6px rgba(0, 90, 56, 0.35);
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.45),
+        0 8px 22px rgba(10, 132, 255, 0.36);
     }
 
-    .btn-primary:hover {
-      box-shadow:
-        0 16px 36px rgba(0, 208, 132, 0.45),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.85);
-    }
+    .btn-primary:hover { background: var(--tint-hover); }
 
-    .btn-grid {
+    .btn-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 11px;
     }
 
-    .btn-vng {
-      background: linear-gradient(145deg, rgba(244, 63, 94, 0.24), rgba(225, 29, 72, 0.12));
-      border-color: rgba(253, 164, 175, 0.38);
-      color: #ffe4e6;
-      font-size: 13.5px;
-      padding: 13px 10px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.32);
-    }
-
-    .btn-global {
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.24), rgba(37, 99, 235, 0.14));
-      border-color: rgba(147, 197, 253, 0.38);
-      color: #e0f2fe;
-      font-size: 13.5px;
-      padding: 13px 10px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.32);
-    }
-
-    .btn-ghost {
-      background: rgba(255, 255, 255, 0.07);
-      border-color: rgba(255, 255, 255, 0.16);
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 11px 14px;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-    }
-
-    .btn-ghost:hover {
-      color: var(--text);
+    .btn-secondary {
+      min-height: 44px;
+      font-size: var(--t-subhead);
+      line-height: var(--lh-subhead);
+      font-weight: 500;
+      color: var(--label);
       background: rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
+    }
+
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.18); }
+
+    .btn-subtle {
+      min-height: 44px;
+      font-size: var(--t-footnote);
+      line-height: var(--lh-footnote);
+      font-weight: 500;
+      color: rgba(245, 245, 247, 0.84);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-subtle:hover { background: rgba(255, 255, 255, 0.14); color: var(--label); }
+
+    /* Hairline separator (0.5px) */
+    .hairline {
+      height: 0.5px;
+      background: rgba(255, 255, 255, 0.14);
+      margin: 16px 0 12px;
     }
 
     .meta {
-      margin-top: 16px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 11.5px;
-      color: var(--muted);
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
+      font-family: var(--font-mono);
+      font-size: var(--t-caption-1);
+      line-height: var(--lh-caption-1);
+      color: rgba(245, 245, 247, 0.72);
       word-break: break-all;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
-    details.glass {
+    /* Generator collapsible bar */
+    details.drawer {
       border-radius: 22px;
+      box-shadow:
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.34),
+        0 12px 32px rgba(0, 0, 0, 0.38);
     }
 
-    summary {
+    details.drawer summary {
       list-style: none;
       cursor: pointer;
-      padding: 16px 20px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
+      min-height: 48px;
+      padding: 13px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      font-size: var(--t-subhead);
+      line-height: var(--lh-subhead);
+      font-weight: 600;
+      color: var(--label);
       user-select: none;
     }
 
-    summary::-webkit-details-marker { display: none; }
+    details.drawer summary::-webkit-details-marker { display: none; }
 
-    summary span.hint {
-      font-size: 12px;
+    details.drawer summary .chev {
+      font-size: var(--t-footnote);
       font-weight: 500;
-      color: var(--muted);
+      color: rgba(245, 245, 247, 0.68);
     }
 
-    .gen-body {
-      padding: 14px 20px 20px;
+    .drawer-body {
+      padding: 14px 18px 18px;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.14);
       display: flex;
       flex-direction: column;
-      gap: 11px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      gap: 12px;
     }
 
-    label {
+    .field label {
       display: block;
-      font-size: 12px;
-      color: var(--muted);
       margin-bottom: 5px;
-      font-weight: 600;
+      font-size: var(--t-footnote);
+      line-height: var(--lh-footnote);
+      font-weight: 500;
+      color: rgba(245, 245, 247, 0.78);
     }
 
-    input {
+    .field input {
       width: 100%;
-      background: rgba(6, 10, 18, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 13px;
-      color: var(--text);
-      padding: 11px 13px;
-      font-size: 13.5px;
+      min-height: 44px;
+      padding: 10px 13px;
+      border: 0.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      background: rgba(14, 16, 22, 0.62);
+      color: var(--label);
+      font-family: var(--font);
+      font-size: var(--t-subhead);
       outline: none;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
-      transition: border-color 0.2s ease, background 0.2s ease;
+      transition: border-color var(--dur-fast) var(--ease-out),
+                  background-color var(--dur-fast) var(--ease-out);
     }
 
-    input:focus {
-      border-color: rgba(52, 211, 153, 0.7);
-      background: rgba(6, 10, 18, 0.65);
+    .field input::placeholder { color: rgba(245, 245, 247, 0.38); }
+
+    .field input:focus {
+      border-color: var(--tint);
+      background: rgba(14, 16, 22, 0.78);
     }
 
     .row-2 {
@@ -365,34 +310,38 @@
 
     .out-box {
       display: none;
-      background: rgba(0, 208, 132, 0.1);
-      border: 1px solid rgba(52, 211, 153, 0.4);
-      border-radius: 13px;
       padding: 10px 12px;
-      font-size: 12px;
-      color: #a7f3d0;
+      border-radius: 12px;
+      background: rgba(10, 132, 255, 0.16);
+      border: 0.5px solid rgba(10, 132, 255, 0.42);
+      font-family: var(--font-mono);
+      font-size: var(--t-caption-1);
+      line-height: var(--lh-caption-1);
+      color: #CBE4FF;
       word-break: break-all;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
-    .counter-wrap {
+    /* Visitor counter capsule — sentence case, clear glass with real bend */
+    .counter-pill {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      padding: 12px 16px;
+      padding: 12px 18px 14px;
       border-radius: 22px;
+      box-shadow:
+        inset 0 0.5px 0 rgba(255, 255, 255, 0.34),
+        0 12px 32px rgba(0, 0, 0, 0.36);
     }
 
-    .counter-label {
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      font-weight: 600;
+    .counter-title {
+      font-size: var(--t-footnote);
+      line-height: var(--lh-footnote);
+      font-weight: 500;
+      color: rgba(245, 245, 247, 0.76);
     }
 
-    .counter-wrap img {
+    .counter-pill img {
       max-width: 100%;
       height: auto;
       image-rendering: pixelated;
@@ -402,97 +351,119 @@
       position: fixed;
       bottom: 22px;
       left: 50%;
-      transform: translateX(-50%) translateY(20px) scale(0.95);
-      background: rgba(18, 25, 38, 0.78);
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transform: translateX(-50%) translateY(18px);
       padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 13px;
+      border-radius: var(--r-pill);
+      font-size: var(--t-footnote);
+      line-height: var(--lh-footnote);
       font-weight: 600;
+      color: var(--label);
       opacity: 0;
       pointer-events: none;
-      transition: all 0.28s var(--spring);
+      transition: opacity var(--dur-normal) var(--ease-out),
+                  transform var(--dur-normal) var(--ease-spring);
       z-index: 99;
     }
 
     .toast.show {
       opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
-  <div class="ambient" aria-hidden="true"></div>
+  <div id="wallpaper" aria-hidden="true"></div>
 
-  <main class="wrap">
-    <section class="glass card" data-glass>
-      <div class="badge-row">
-        <span class="badge"><span class="dot"></span>Quick Join</span>
-        <span class="mode-pill" id="modePill">privateServer</span>
+  <main class="stage">
+    <section
+      class="glass glass-clear glass-dim panel"
+      data-refract="1.35"
+      data-refract-bezel="18"
+      data-refract-blur="2.5"
+      data-refract-dispersion="0.06"
+      data-refract-source="#wallpaper"
+    >
+      <div class="panel-head">
+        <span class="status-chip"><span class="status-dot"></span>Quick Join</span>
+        <span class="mode-tag" id="modePill">accessCode</span>
       </div>
 
       <h1 id="roomTitle">Blox Fruits — Private Server</h1>
-      <p class="sub">Mở thẳng app Roblox (VNG &amp; Global), không cần load web <code>roblox.com</code>.</p>
+      <p class="subtitle">Mở thẳng app Roblox (VNG &amp; Global), bỏ qua bước tải <code>roblox.com</code>.</p>
 
-      <div class="inapp-warn" id="inAppWarn">
-        <strong>Đang mở trong trình duyệt Zalo / Messenger:</strong> Nếu bấm không nhảy vào app, hãy bấm nút <strong>⋮</strong> (góc phải) → chọn <strong>Mở bằng trình duyệt (Chrome / Safari)</strong>.
+      <div class="inapp-banner" id="inAppWarn">
+        <strong>Đang mở trong Zalo / Messenger:</strong> Nếu bấm không nhảy vào app, hãy bấm nút <strong>⋮</strong> ở góc phải rồi chọn <strong>Mở bằng trình duyệt (Chrome / Safari)</strong>.
       </div>
 
-      <a id="btnAuto" class="btn btn-primary" href="#">Vào Game Ngay (Tự động)</a>
+      <div class="actions">
+        <a id="btnAuto" class="btn-pill btn-primary" href="#">Vào game ngay</a>
 
-      <div class="btn-grid">
-        <a id="btnVng" class="btn btn-vng" href="#">Mở Roblox VNG</a>
-        <a id="btnGlobal" class="btn btn-global" href="#">Mở Roblox Global</a>
+        <div class="btn-row">
+          <a id="btnVng" class="btn-pill btn-secondary" href="#">Roblox VNG</a>
+          <a id="btnGlobal" class="btn-pill btn-secondary" href="#">Roblox Global</a>
+        </div>
+
+        <button id="btnCopyDeep" class="btn-pill btn-subtle" type="button">Copy deep link</button>
       </div>
 
-      <button id="btnCopyDeep" class="btn btn-ghost" type="button">Copy Deep Link (roblox://)</button>
-
-      <div class="meta" id="metaInfo"></div>
+      <div class="hairline" role="separator"></div>
+      <div class="meta tnum" id="metaInfo"></div>
     </section>
 
-    <details class="glass" id="genDetails" data-glass>
+    <details
+      class="glass glass-clear glass-dim drawer"
+      id="genDetails"
+      data-refract="1.2"
+      data-refract-bezel="14"
+      data-refract-blur="3"
+      data-refract-dispersion="0.05"
+      data-refract-source="#wallpaper"
+    >
       <summary>
         <span>Tạo link share cho phòng khác</span>
-        <span class="hint">Mở rộng ▾</span>
+        <span class="chev">Mở rộng ▾</span>
       </summary>
-      <div class="gen-body">
-        <div>
-          <label for="inRaw">Dán nhanh link Roblox (share / privateServer / games/start)</label>
+      <div class="drawer-body">
+        <div class="field">
+          <label for="inRaw">Dán nhanh link Roblox</label>
           <input id="inRaw" type="text" placeholder="https://www.roblox.com/games/start?placeId=...&accessCode=..." />
         </div>
 
         <div class="row-2">
-          <div>
+          <div class="field">
             <label for="inPlace">Place ID</label>
             <input id="inPlace" type="text" placeholder="2753915549" />
           </div>
-          <div>
-            <label for="inName">Tên phòng (tuỳ chọn)</label>
+          <div class="field">
+            <label for="inName">Tên phòng</label>
             <input id="inName" type="text" placeholder="Blox Fruits VIP" />
           </div>
         </div>
 
-        <div>
+        <div class="field">
           <label for="inCode">Access Code / Link Code / Share Code</label>
           <input id="inCode" type="text" placeholder="abc08ec5-e319-4784-bc91-..." />
         </div>
 
-        <div>
-          <label for="inFollow">Hoặc Follow User ID (join theo bạn bè)</label>
+        <div class="field">
+          <label for="inFollow">Hoặc Follow User ID (không cần Place ID)</label>
           <input id="inFollow" type="text" placeholder="557821399" />
         </div>
 
-        <button id="btnGen" class="btn btn-primary" style="margin-bottom:0; padding:13px;" type="button">Tạo &amp; Copy Link Share</button>
+        <button id="btnGen" class="btn-pill btn-primary" type="button">Tạo và copy link share</button>
         <div class="out-box" id="outBox"></div>
       </div>
     </details>
 
-    <footer class="glass counter-wrap" data-glass>
-      <span class="counter-label">Lượt truy cập</span>
+    <footer
+      class="glass glass-clear glass-dim counter-pill"
+      data-refract="1.2"
+      data-refract-bezel="14"
+      data-refract-blur="2"
+      data-refract-dispersion="0.05"
+      data-refract-source="#wallpaper"
+    >
+      <span class="counter-title">Lượt truy cập</span>
       <img
         src="https://count.getloli.com/@j7x69-rbxvng-psfix?name=j7x69-rbxvng-psfix&theme=moebooru&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=0"
         alt="Visitor Counter"
@@ -501,19 +472,10 @@
     </footer>
   </main>
 
-  <div class="toast" id="toast">Đã copy!</div>
+  <div class="glass glass-text toast" id="toast" role="status" aria-live="polite">Đã copy</div>
 
+  <script src="./assets/refraction.js" defer></script>
   <script>
-    // Liquid Glass pointer specular tracking
-    document.querySelectorAll("[data-glass]").forEach((el) => {
-      el.addEventListener("pointermove", (e) => {
-        const r = el.getBoundingClientRect();
-        el.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
-        el.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
-      });
-    });
-
-    // Phòng mặc định khi mở thẳng link gốc GitHub Pages
     const DEFAULT_ROOM = {
       name: "Blox Fruits — Private Server",
       placeId: "2753915549",
@@ -566,7 +528,7 @@
         return {
           mode: "followUser",
           path: `experiences/start?followUserId=${encodeURIComponent(cfg.follow)}`,
-          meta: [`Follow UserID: ${cfg.follow}`]
+          meta: [`Follow User ID: ${cfg.follow}`]
         };
       }
       if (cfg.placeId && cfg.accessCode) {
@@ -615,9 +577,16 @@
     document.getElementById("btnCopyDeep").addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(urls.autoUrl);
-        showToast("Đã copy Deep Link!");
+        showToast("Đã copy deep link");
       } catch {
         prompt("Copy link bên dưới:", urls.autoUrl);
+      }
+    });
+
+    // Re-compute refraction map when <details> expands/collapses
+    document.getElementById("genDetails").addEventListener("toggle", () => {
+      if (window.LiquidGlassRefraction) {
+        requestAnimationFrame(() => window.LiquidGlassRefraction.refresh());
       }
     });
 
@@ -663,7 +632,7 @@
       } else if (placeId) {
         out.searchParams.set("placeId", placeId);
       } else {
-        showToast("Nhập Place ID, Share Code hoặc User ID trước!");
+        showToast("Nhập Place ID, Share Code hoặc User ID trước");
         return;
       }
 
@@ -674,11 +643,15 @@
       outBox.textContent = finalUrl;
       outBox.style.display = "block";
 
+      if (window.LiquidGlassRefraction) {
+        requestAnimationFrame(() => window.LiquidGlassRefraction.refresh());
+      }
+
       try {
         await navigator.clipboard.writeText(finalUrl);
-        showToast("Đã tạo & copy link share!");
+        showToast("Đã tạo và copy link share");
       } catch {
-        showToast("Đã tạo link! Copy ở ô xanh bên dưới.");
+        showToast("Đã tạo link share");
       }
     });
   </script>
