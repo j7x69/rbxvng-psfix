@@ -531,8 +531,10 @@
 
       if (!hasParams) return { ...DEFAULT_ROOM };
 
+      const hasCustomName = Boolean(p.get("name"));
       return {
-        name: p.get("name") || "Roblox Private Server",
+        name: p.get("name") || "",
+        hasCustomName,
         placeId: p.get("placeId") || "",
         accessCode: p.get("accessCode") || "",
         linkCode: p.get("linkCode") || "",
@@ -545,37 +547,75 @@
     function buildPathAndMeta(cfg) {
       if (cfg.code) {
         return {
-          mode: "share_link",
+          modeLabel: "Link mời phòng",
+          fallbackTitle: "Phòng VIP Roblox (sẵn sàng vào)",
           path: `navigation/share_links?code=${encodeURIComponent(cfg.code)}&type=${encodeURIComponent(cfg.type || "Server")}`,
-          meta: [`Share Code: ${cfg.code}`]
+          meta: [`Mã chia sẻ: ${cfg.code}`]
         };
       }
       if (cfg.follow) {
         return {
-          mode: "followUser",
+          modeLabel: "Join bạn bè",
+          fallbackTitle: "Vào phòng theo bạn bè",
           path: `experiences/start?followUserId=${encodeURIComponent(cfg.follow)}`,
-          meta: [`Follow User ID: ${cfg.follow}`]
+          meta: [`User ID: ${cfg.follow}`]
         };
       }
       if (cfg.placeId && cfg.accessCode) {
         return {
-          mode: "accessCode",
+          modeLabel: "Phòng riêng",
+          fallbackTitle: "Phòng VIP Roblox",
           path: `experiences/start?placeId=${encodeURIComponent(cfg.placeId)}&accessCode=${encodeURIComponent(cfg.accessCode)}`,
           meta: [`Place ID: ${cfg.placeId}`, `Access Code: ${cfg.accessCode}`]
         };
       }
       if (cfg.placeId && cfg.linkCode) {
         return {
-          mode: "linkCode",
+          modeLabel: "Phòng riêng",
+          fallbackTitle: "Phòng VIP Roblox",
           path: `experiences/start?placeId=${encodeURIComponent(cfg.placeId)}&linkCode=${encodeURIComponent(cfg.linkCode)}`,
           meta: [`Place ID: ${cfg.placeId}`, `Link Code: ${cfg.linkCode}`]
         };
       }
       return {
-        mode: "placeId",
+        modeLabel: "Trải nghiệm",
+        fallbackTitle: "Game Roblox",
         path: `experiences/start?placeId=${encodeURIComponent(cfg.placeId || DEFAULT_ROOM.placeId)}`,
         meta: [`Place ID: ${cfg.placeId || DEFAULT_ROOM.placeId}`]
       };
+    }
+
+    async function autoResolveTitle(cfg) {
+      if (cfg.hasCustomName) return;
+      try {
+        if (cfg.follow) {
+          const r = await fetch(`https://users.roproxy.com/v1/users/${encodeURIComponent(cfg.follow)}`);
+          if (!r.ok) return;
+          const u = await r.json();
+          if (u && u.displayName) {
+            const title = `Join theo ${u.displayName} (@${u.name})`;
+            document.getElementById("roomTitle").textContent = title;
+            document.title = `${title} — Roblox Quick Join`;
+          }
+          return;
+        }
+        if (cfg.placeId) {
+          const r1 = await fetch(`https://apis.roproxy.com/universes/v1/places/${encodeURIComponent(cfg.placeId)}/universe`);
+          if (!r1.ok) return;
+          const d1 = await r1.json();
+          if (!d1 || !d1.universeId) return;
+          const r2 = await fetch(`https://games.roproxy.com/v1/games?universeIds=${d1.universeId}`);
+          if (!r2.ok) return;
+          const d2 = await r2.json();
+          const game = d2 && d2.data && d2.data[0];
+          if (game && game.name) {
+            const suffix = (cfg.accessCode || cfg.linkCode) ? " — Private Server" : "";
+            const title = `${game.name}${suffix}`;
+            document.getElementById("roomTitle").textContent = title;
+            document.title = `${title} — Roblox Quick Join`;
+          }
+        }
+      } catch {}
     }
 
     function makeUrls(path) {
@@ -590,15 +630,19 @@
     }
 
     const cfg = getActiveConfig();
-    const { mode, path, meta } = buildPathAndMeta(cfg);
+    const { modeLabel, fallbackTitle, path, meta } = buildPathAndMeta(cfg);
     const urls = makeUrls(path);
 
-    document.getElementById("roomTitle").textContent = cfg.name;
-    document.getElementById("modePill").textContent = mode;
+    const initialTitle = cfg.name || fallbackTitle;
+    document.getElementById("roomTitle").textContent = initialTitle;
+    document.title = `${initialTitle} — Roblox Quick Join`;
+    document.getElementById("modePill").textContent = modeLabel;
     document.getElementById("btnAuto").href = urls.autoUrl;
     document.getElementById("btnVng").href = urls.vngUrl;
     document.getElementById("btnGlobal").href = urls.globalUrl;
     document.getElementById("metaInfo").innerHTML = meta.map((line) => `<div>${line}</div>`).join("");
+
+    autoResolveTitle(cfg);
 
     document.getElementById("btnCopyDeep").addEventListener("click", async () => {
       try {
