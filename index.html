@@ -4,29 +4,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Roblox Quick Join</title>
-  <meta name="theme-color" content="#0b0e14" />
+  <meta name="theme-color" content="#070b12" />
   <style>
     :root {
-      --bg: #0b0e14;
-      --surface: #131823;
-      --surface-2: #1a2130;
-      --border: rgba(255, 255, 255, 0.08);
-      --text: #f3f6fc;
-      --muted: #93a1b8;
-      --accent: #00b06f;
-      --accent-hover: #00c87d;
-      --vng: #e5484d;
-      --global: #3b82f6;
-      --warn-bg: rgba(245, 158, 11, 0.12);
-      --warn-border: rgba(245, 158, 11, 0.35);
-      --warn-text: #fbbf24;
-      --radius: 16px;
+      --bg: #060a11;
+      --text: #f5f8ff;
+      --muted: rgba(214, 226, 245, 0.72);
+      --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.08) 100%);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-shadow:
+        0 24px 56px rgba(0, 0, 0, 0.55),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.10),
+        inset 1px 0 1px rgba(255, 255, 255, 0.16);
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --radius: 26px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
@@ -34,11 +32,84 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px 16px 36px;
+      padding: 24px 16px 40px;
       line-height: 1.5;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient luminous background so liquid glass actually refracts light */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(0, 196, 130, 0.22), transparent 46%),
+        radial-gradient(circle at 84% 78%, rgba(37, 137, 255, 0.24), transparent 48%),
+        radial-gradient(circle at 50% 50%, #09111e 0%, #05080f 100%);
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(64px);
+      opacity: 0.7;
+      will-change: transform;
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      top: -80px;
+      left: -70px;
+      background: radial-gradient(circle, #00e396 0%, #008f68 55%, transparent 75%);
+    }
+
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      bottom: -110px;
+      right: -80px;
+      background: radial-gradient(circle, #38bdf8 0%, #1d4ed8 58%, transparent 75%);
+      animation-delay: -6s;
+      animation-duration: 20s;
+    }
+
+    .orb-3 {
+      width: 240px;
+      height: 240px;
+      top: 42%;
+      left: 58%;
+      background: radial-gradient(circle, #fb7185 0%, #be123c 55%, transparent 75%);
+      opacity: 0.35;
+      animation-delay: -11s;
+      animation-duration: 18s;
+    }
+
+    @keyframes drift {
+      0%   { transform: translate3d(0, 0, 0) scale(1); }
+      50%  { transform: translate3d(28px, -24px, 0) scale(1.08); }
+      100% { transform: translate3d(-22px, 26px, 0) scale(0.95); }
+    }
+
+    /* Subtle refraction grid behind glass */
+    .ambient::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: radial-gradient(circle at 50% 45%, black 25%, transparent 80%);
     }
 
     .wrap {
+      position: relative;
+      z-index: 1;
       width: 100%;
       max-width: 440px;
       display: flex;
@@ -46,12 +117,49 @@
       gap: 14px;
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
+    /* Liquid Glass Surface */
+    .glass {
+      position: relative;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
       border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: blur(26px) saturate(190%) brightness(1.06);
+      -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(1.06);
+      overflow: hidden;
+    }
+
+    /* Interactive specular sheen following pointer */
+    .glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        320px circle at var(--mx, 50%) var(--my, 15%),
+        rgba(255, 255, 255, 0.22),
+        rgba(255, 255, 255, 0.04) 40%,
+        transparent 70%
+      );
+      pointer-events: none;
+      opacity: 0.9;
+      transition: opacity 0.25s ease;
+    }
+
+    /* Top liquid lens highlight bar */
+    .glass::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+      pointer-events: none;
+    }
+
+    .card {
+      padding: 24px 22px 22px;
     }
 
     .badge-row {
@@ -59,69 +167,82 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       font-size: 12px;
-      font-weight: 600;
-      color: #6ee7b7;
-      background: rgba(0, 176, 111, 0.14);
-      border: 1px solid rgba(0, 176, 111, 0.28);
-      padding: 4px 10px;
+      font-weight: 700;
+      color: #a7f3d0;
+      background: rgba(0, 208, 132, 0.16);
+      border: 1px solid rgba(110, 231, 183, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      padding: 5px 12px;
       border-radius: 999px;
+      backdrop-filter: blur(12px);
     }
 
     .dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #00d084;
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
     }
 
     .mode-pill {
       font-size: 11px;
       color: var(--muted);
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      padding: 3px 8px;
-      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 4px 10px;
+      border-radius: 999px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
     h1 {
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       margin-bottom: 6px;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
     }
 
     .sub {
       font-size: 13.5px;
       color: var(--muted);
-      margin-bottom: 18px;
+      margin-bottom: 20px;
+    }
+
+    .sub code {
+      color: #e2ecff;
+      background: rgba(255, 255, 255, 0.09);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 12.5px;
     }
 
     .inapp-warn {
       display: none;
-      background: var(--warn-bg);
-      border: 1px solid var(--warn-border);
-      color: var(--warn-text);
-      border-radius: 12px;
-      padding: 11px 13px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.4);
+      color: #fde68a;
+      border-radius: 16px;
+      padding: 12px 14px;
       font-size: 13px;
       margin-bottom: 16px;
+      backdrop-filter: blur(12px);
     }
 
-    .inapp-warn strong { color: #fde68a; }
-
+    /* Liquid Glass Buttons with Spring Physics */
     .btn {
+      position: relative;
       width: 100%;
-      border: none;
-      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 18px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -129,61 +250,94 @@
       justify-content: center;
       gap: 8px;
       text-decoration: none;
-      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+      overflow: hidden;
+      transition: transform 0.32s var(--spring), box-shadow 0.25s ease, background 0.2s ease, border-color 0.2s ease;
       -webkit-tap-highlight-color: transparent;
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
     }
 
-    .btn:active { transform: scale(0.985); }
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.02) 48%, rgba(255, 255, 255, 0.1) 100%);
+      pointer-events: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px) scale(1.015);
+    }
+
+    .btn:active {
+      transform: scale(0.955);
+      transition-duration: 0.1s;
+    }
 
     .btn-primary {
-      background: var(--accent);
-      color: #04130c;
+      background: linear-gradient(135deg, rgba(16, 226, 146, 0.86), rgba(0, 176, 111, 0.78));
+      border-color: rgba(167, 243, 208, 0.65);
+      color: #031a11;
       font-size: 16px;
-      padding: 15px 18px;
-      margin-bottom: 10px;
+      padding: 16px 20px;
+      margin-bottom: 11px;
+      box-shadow:
+        0 12px 30px rgba(0, 208, 132, 0.32),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.75),
+        inset 0 -2px 6px rgba(0, 90, 56, 0.35);
     }
 
-    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:hover {
+      box-shadow:
+        0 16px 36px rgba(0, 208, 132, 0.45),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.85);
+    }
 
     .btn-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 11px;
     }
 
     .btn-vng {
-      background: rgba(229, 72, 77, 0.14);
-      border: 1px solid rgba(229, 72, 77, 0.35);
-      color: #ff8c90;
+      background: linear-gradient(145deg, rgba(244, 63, 94, 0.24), rgba(225, 29, 72, 0.12));
+      border-color: rgba(253, 164, 175, 0.38);
+      color: #ffe4e6;
       font-size: 13.5px;
-      padding: 12px 10px;
+      padding: 13px 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.32);
     }
 
     .btn-global {
-      background: rgba(59, 130, 246, 0.14);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      color: #93c5fd;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.24), rgba(37, 99, 235, 0.14));
+      border-color: rgba(147, 197, 253, 0.38);
+      color: #e0f2fe;
       font-size: 13.5px;
-      padding: 12px 10px;
+      padding: 13px 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.32);
     }
 
     .btn-ghost {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.16);
       color: var(--muted);
       font-size: 13px;
       font-weight: 600;
-      padding: 10px 12px;
+      padding: 11px 14px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
 
-    .btn-ghost:hover { color: var(--text); }
+    .btn-ghost:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.12);
+    }
 
     .meta {
-      margin-top: 14px;
+      margin-top: 16px;
       padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11.5px;
       color: var(--muted);
       display: flex;
       flex-direction: column;
@@ -192,23 +346,21 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
-    details {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
+    details.glass {
+      border-radius: 22px;
     }
 
     summary {
       list-style: none;
       cursor: pointer;
-      padding: 15px 18px;
+      padding: 16px 20px;
       font-size: 14px;
       font-weight: 600;
       color: var(--text);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      user-select: none;
     }
 
     summary::-webkit-details-marker { display: none; }
@@ -220,12 +372,11 @@
     }
 
     .gen-body {
-      padding: 0 18px 18px;
+      padding: 14px 20px 20px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      border-top: 1px solid var(--border);
-      padding-top: 14px;
+      gap: 11px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     label {
@@ -238,16 +389,21 @@
 
     input {
       width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
+      background: rgba(6, 10, 18, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 13px;
       color: var(--text);
-      padding: 10px 12px;
+      padding: 11px 13px;
       font-size: 13.5px;
       outline: none;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
 
-    input:focus { border-color: rgba(0, 176, 111, 0.6); }
+    input:focus {
+      border-color: rgba(52, 211, 153, 0.7);
+      background: rgba(6, 10, 18, 0.65);
+    }
 
     .row-2 {
       display: grid;
@@ -257,9 +413,9 @@
 
     .out-box {
       display: none;
-      background: #0d121c;
-      border: 1px solid rgba(0, 176, 111, 0.35);
-      border-radius: 10px;
+      background: rgba(0, 208, 132, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      border-radius: 13px;
       padding: 10px 12px;
       font-size: 12px;
       color: #a7f3d0;
@@ -267,43 +423,21 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
 
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: #1f2937;
-      color: #f9fafb;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.2s ease;
-      z-index: 99;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
     .counter-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      margin-top: 6px;
-      padding: 10px 0 4px;
+      padding: 12px 16px;
+      border-radius: 22px;
     }
 
     .counter-label {
       font-size: 11px;
       color: var(--muted);
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
+      font-weight: 600;
     }
 
     .counter-wrap img {
@@ -311,11 +445,43 @@
       height: auto;
       image-rendering: pixelated;
     }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px) scale(0.95);
+      background: rgba(18, 25, 38, 0.78);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s var(--spring);
+      z-index: 99;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
   </style>
 </head>
 <body>
+  <div class="ambient" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
   <main class="wrap">
-    <section class="card">
+    <section class="glass card" data-glass>
       <div class="badge-row">
         <span class="badge"><span class="dot"></span>Quick Join</span>
         <span class="mode-pill" id="modePill">privateServer</span>
@@ -325,7 +491,7 @@
       <p class="sub">Mở thẳng app Roblox (VNG &amp; Global), không cần load web <code>roblox.com</code>.</p>
 
       <div class="inapp-warn" id="inAppWarn">
-        <strong>Đang mở trong trình duyệt Zalo / Messenger:</strong> Nếu bấm không nhảy vào app, hãy bấm nút <strong>⋮</strong> (hoặc biểu tượng góc phải) rồi chọn <strong>Mở bằng trình duyệt (Chrome / Safari)</strong>.
+        <strong>Đang mở trong trình duyệt Zalo / Messenger:</strong> Nếu bấm không nhảy vào app, hãy bấm nút <strong>⋮</strong> (góc phải) → chọn <strong>Mở bằng trình duyệt (Chrome / Safari)</strong>.
       </div>
 
       <a id="btnAuto" class="btn btn-primary" href="#">Vào Game Ngay (Tự động)</a>
@@ -340,7 +506,7 @@
       <div class="meta" id="metaInfo"></div>
     </section>
 
-    <details id="genDetails">
+    <details class="glass" id="genDetails" data-glass>
       <summary>
         <span>Tạo link share cho phòng khác</span>
         <span class="hint">Mở rộng ▾</span>
@@ -372,12 +538,12 @@
           <input id="inFollow" type="text" placeholder="557821399" />
         </div>
 
-        <button id="btnGen" class="btn btn-primary" style="margin-bottom:0; padding:12px;" type="button">Tạo &amp; Copy Link Share</button>
+        <button id="btnGen" class="btn btn-primary" style="margin-bottom:0; padding:13px;" type="button">Tạo &amp; Copy Link Share</button>
         <div class="out-box" id="outBox"></div>
       </div>
     </details>
 
-    <footer class="counter-wrap">
+    <footer class="glass counter-wrap" data-glass>
       <span class="counter-label">Lượt truy cập</span>
       <img
         src="https://count.getloli.com/@j7x69-rbxvng-psfix?name=j7x69-rbxvng-psfix&theme=moebooru&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=0"
@@ -390,7 +556,16 @@
   <div class="toast" id="toast">Đã copy!</div>
 
   <script>
-    // Phòng mặc định khi mở thẳng link gốc GitHub Pages (không cần query params)
+    // Liquid Glass pointer specular tracking
+    document.querySelectorAll("[data-glass]").forEach((el) => {
+      el.addEventListener("pointermove", (e) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+        el.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
+      });
+    });
+
+    // Phòng mặc định khi mở thẳng link gốc GitHub Pages
     const DEFAULT_ROOM = {
       name: "Blox Fruits — Private Server",
       placeId: "2753915549",
@@ -498,7 +673,6 @@
       }
     });
 
-    // Bộ parse nhanh link Roblox dán vào
     document.getElementById("inRaw").addEventListener("input", (e) => {
       const raw = e.target.value.trim();
       if (!raw) return;
@@ -531,7 +705,7 @@
 
       if (follow) {
         out.searchParams.set("follow", follow);
-      } else if (raw.includes("/share") && codeVal) {
+      } else if ((raw.includes("/share") || (!placeId && codeVal)) && codeVal) {
         out.searchParams.set("code", codeVal);
         out.searchParams.set("type", "Server");
       } else if (placeId && codeVal) {
@@ -541,7 +715,7 @@
       } else if (placeId) {
         out.searchParams.set("placeId", placeId);
       } else {
-        showToast("Nhập Place ID hoặc dán link trước!");
+        showToast("Nhập Place ID, Share Code hoặc User ID trước!");
         return;
       }
 
