@@ -16,7 +16,7 @@
   <meta property="og:image" content="https://j7x69.github.io/rbxvng-psfix/assets/bg.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0b0e14" />
-  <link rel="stylesheet" href="./assets/tokens.css" />
+  <link rel="stylesheet" href="./assets/tokens.css?v=20261230a" />
   <style>
     :root[data-theme='dark'] {
       color-scheme: dark;
@@ -343,7 +343,8 @@
       transform: rotate(180deg);
     }
 
-    .drawer-collapse {
+    /* Only collapse via 0fr when matching app.js attaches .js-ready so stale cached JS never freezes the drawer */
+    details.drawer.js-ready .drawer-collapse {
       display: grid;
       grid-template-rows: 0fr;
       opacity: 0;
@@ -351,7 +352,7 @@
                   opacity 220ms var(--ease-out);
     }
 
-    details.drawer.is-open .drawer-collapse {
+    details.drawer.js-ready.is-open .drawer-collapse {
       grid-template-rows: 1fr;
       opacity: 1;
     }
@@ -367,11 +368,14 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    details.drawer.js-ready .drawer-body {
       transform: translateY(-6px);
       transition: transform 300ms var(--ease-out);
     }
 
-    details.drawer.is-open .drawer-body {
+    details.drawer.js-ready.is-open .drawer-body {
       transform: translateY(0);
     }
 
@@ -910,6 +914,6 @@
 
   <div class="glass glass-text toast" id="toast" role="status" aria-live="polite">Đã copy</div>
 
-  <script src="./assets/app.js" defer></script>
+  <script src="./assets/app.js?v=20261230a" defer></script>
 </body>
 </html>

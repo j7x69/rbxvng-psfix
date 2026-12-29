@@ -4,7 +4,7 @@
   // Keep SVG displacement refraction disabled on touch devices for smooth 60fps scrolling.
   if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     const s = document.createElement("script");
-    s.src = "./assets/refraction.js";
+    s.src = "./assets/refraction.js?v=20261230a";
     s.defer = true;
     document.body.appendChild(s);
   }
@@ -479,6 +479,7 @@
   });
 
   // Generator drawer smooth expand/collapse animation + refraction refresh
+  elGenDetails.classList.add("js-ready");
   let drawerTimer = null;
   let drawerExpanded = elGenDetails.open;
   let drawerExpectedOpen = elGenDetails.open;
