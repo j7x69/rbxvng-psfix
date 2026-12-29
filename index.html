@@ -326,9 +326,39 @@
     details.drawer summary::-webkit-details-marker { display: none; }
 
     details.drawer summary .chev {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       font-size: var(--t-footnote);
       font-weight: 500;
       color: rgba(245, 245, 247, 0.68);
+    }
+
+    details.drawer summary .chev-arrow {
+      display: inline-block;
+      transition: transform 280ms var(--ease-out);
+    }
+
+    details.drawer.is-open summary .chev-arrow {
+      transform: rotate(180deg);
+    }
+
+    .drawer-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 300ms var(--ease-out),
+                  opacity 220ms var(--ease-out);
+    }
+
+    details.drawer.is-open .drawer-collapse {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .drawer-collapse-inner {
+      overflow: hidden;
+      min-height: 0;
     }
 
     .drawer-body {
@@ -337,6 +367,18 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      transform: translateY(-6px);
+      transition: transform 300ms var(--ease-out);
+    }
+
+    details.drawer.is-open .drawer-body {
+      transform: translateY(0);
+    }
+
+    /* Prevent SVG refraction filter clipping and ResizeObserver thrashing while drawer animates */
+    details.drawer.is-animating {
+      -webkit-backdrop-filter: saturate(175%) blur(18px) !important;
+      backdrop-filter: saturate(175%) blur(18px) !important;
     }
 
     .field label {
@@ -731,39 +773,46 @@
       data-refract-dispersion="0"
       data-refract-source="#wallpaper"
     >
-      <summary>
+      <summary id="genSummary">
         <span>Tạo link share cho phòng khác</span>
-        <span class="chev" id="genChev">Mở rộng ▾</span>
+        <span class="chev">
+          <span id="genChevText">Mở rộng</span>
+          <span class="chev-arrow" aria-hidden="true">▾</span>
+        </span>
       </summary>
-      <div class="drawer-body">
-        <div class="field">
-          <label for="inRaw">Dán nhanh link Roblox</label>
-          <input id="inRaw" type="text" autocomplete="off" placeholder="https://www.roblox.com/games/start?placeId=...&amp;accessCode=..." />
-        </div>
+      <div class="drawer-collapse" id="genCollapse">
+        <div class="drawer-collapse-inner">
+          <div class="drawer-body">
+            <div class="field">
+              <label for="inRaw">Dán nhanh link Roblox</label>
+              <input id="inRaw" type="text" autocomplete="off" placeholder="https://www.roblox.com/games/start?placeId=...&amp;accessCode=..." />
+            </div>
 
-        <div class="row-2">
-          <div class="field">
-            <label for="inPlace">Place ID</label>
-            <input id="inPlace" type="text" inputmode="numeric" autocomplete="off" placeholder="2753915549" />
+            <div class="row-2">
+              <div class="field">
+                <label for="inPlace">Place ID</label>
+                <input id="inPlace" type="text" inputmode="numeric" autocomplete="off" placeholder="2753915549" />
+              </div>
+              <div class="field">
+                <label for="inName">Tên phòng</label>
+                <input id="inName" type="text" maxlength="120" placeholder="Blox Fruits VIP" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="inCode">Access Code / Link Code / Share Code</label>
+              <input id="inCode" type="text" autocomplete="off" placeholder="abc08ec5-e319-4784-bc91-..." />
+            </div>
+
+            <div class="field">
+              <label for="inFollow">Hoặc Follow User ID (không cần Place ID)</label>
+              <input id="inFollow" type="text" inputmode="numeric" autocomplete="off" placeholder="557821399" />
+            </div>
+
+            <button id="btnGen" class="btn-pill btn-primary" type="button">Tạo và copy link share</button>
+            <div class="out-box" id="outBox" tabindex="0"></div>
           </div>
-          <div class="field">
-            <label for="inName">Tên phòng</label>
-            <input id="inName" type="text" maxlength="120" placeholder="Blox Fruits VIP" />
-          </div>
         </div>
-
-        <div class="field">
-          <label for="inCode">Access Code / Link Code / Share Code</label>
-          <input id="inCode" type="text" autocomplete="off" placeholder="abc08ec5-e319-4784-bc91-..." />
-        </div>
-
-        <div class="field">
-          <label for="inFollow">Hoặc Follow User ID (không cần Place ID)</label>
-          <input id="inFollow" type="text" inputmode="numeric" autocomplete="off" placeholder="557821399" />
-        </div>
-
-        <button id="btnGen" class="btn-pill btn-primary" type="button">Tạo và copy link share</button>
-        <div class="out-box" id="outBox" tabindex="0"></div>
       </div>
     </details>
 

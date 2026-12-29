@@ -56,7 +56,9 @@
   const elToast = document.getElementById("toast");
 
   const elGenDetails = document.getElementById("genDetails");
-  const elGenChev = document.getElementById("genChev");
+  const elGenSummary = document.getElementById("genSummary");
+  const elGenCollapse = document.getElementById("genCollapse");
+  const elGenChevText = document.getElementById("genChevText");
   const elInRaw = document.getElementById("inRaw");
   const elInPlace = document.getElementById("inPlace");
   const elInName = document.getElementById("inName");
@@ -476,9 +478,77 @@
     }
   });
 
-  // Generator drawer toggle label + refraction refresh
+  // Generator drawer smooth expand/collapse animation + refraction refresh
+  let drawerTimer = null;
+  let drawerExpanded = elGenDetails.open;
+  let drawerExpectedOpen = elGenDetails.open;
+  const reducedMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  function syncDrawerLabel(isOpen) {
+    elGenChevText.textContent = isOpen ? "Thu gọn" : "Mở rộng";
+  }
+
+  function finishDrawerAnimation(shouldStayOpen) {
+    drawerTimer = null;
+    if (!shouldStayOpen) {
+      drawerExpectedOpen = false;
+      elGenDetails.open = false;
+    }
+    elGenDetails.classList.remove("is-animating");
+    refreshRefraction();
+  }
+
+  function setDrawerOpen(nextOpen) {
+    clearTimeout(drawerTimer);
+    drawerExpanded = nextOpen;
+    syncDrawerLabel(nextOpen);
+
+    if (reducedMotionMq.matches) {
+      drawerExpectedOpen = nextOpen;
+      elGenDetails.open = nextOpen;
+      elGenDetails.classList.toggle("is-open", nextOpen);
+      elGenDetails.classList.remove("is-animating");
+      refreshRefraction();
+      return;
+    }
+
+    elGenDetails.classList.add("is-animating");
+
+    if (nextOpen) {
+      drawerExpectedOpen = true;
+      if (!elGenDetails.open) {
+        elGenDetails.open = true;
+      }
+      // Force initial 0fr layout before adding .is-open so the transition runs cleanly
+      void elGenCollapse.offsetHeight;
+      elGenDetails.classList.add("is-open");
+      drawerTimer = setTimeout(() => finishDrawerAnimation(true), 320);
+    } else {
+      elGenDetails.classList.remove("is-open");
+      drawerTimer = setTimeout(() => finishDrawerAnimation(false), 320);
+    }
+  }
+
+  if (drawerExpanded) {
+    elGenDetails.classList.add("is-open");
+    syncDrawerLabel(true);
+  }
+
+  elGenSummary.addEventListener("click", (e) => {
+    e.preventDefault();
+    setDrawerOpen(!drawerExpanded);
+  });
+
+  // Fallback when <details>.open is toggled externally (e.g. find-in-page or scripts).
+  // Native 'toggle' fires asynchronously, so compare against drawerExpectedOpen.
   elGenDetails.addEventListener("toggle", () => {
-    elGenChev.textContent = elGenDetails.open ? "Thu gọn ▴" : "Mở rộng ▾";
+    if (elGenDetails.open === drawerExpectedOpen) return;
+    clearTimeout(drawerTimer);
+    drawerExpanded = elGenDetails.open;
+    drawerExpectedOpen = elGenDetails.open;
+    elGenDetails.classList.toggle("is-open", drawerExpanded);
+    elGenDetails.classList.remove("is-animating");
+    syncDrawerLabel(drawerExpanded);
     refreshRefraction();
   });
 

@@ -384,7 +384,11 @@
 
   var ro = typeof ResizeObserver === 'function'
     ? new ResizeObserver(function (entries) {
-        entries.forEach(function (e) { var m = modeFor(e.target); if (m) apply(e.target, m); });
+        entries.forEach(function (e) {
+          if (e.target.classList.contains('is-animating')) return;
+          var m = modeFor(e.target);
+          if (m) apply(e.target, m);
+        });
       })
     : null;
 
