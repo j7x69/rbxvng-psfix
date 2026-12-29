@@ -2,8 +2,19 @@
 <html lang="vi" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; base-uri 'self'; object-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://count.getloli.com; connect-src 'self' https://users.roproxy.com https://apis.roproxy.com https://games.roproxy.com; font-src 'self'; form-action 'none';"
+  />
   <title>Roblox Quick Join</title>
+  <meta name="description" content="Mở thẳng app Roblox (VNG &amp; Global) vào Private Server hoặc theo bạn bè, bỏ qua bước tải roblox.com." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://j7x69.github.io/rbxvng-psfix/" />
+  <meta property="og:title" content="Roblox Quick Join — Vào nhanh Private Server" />
+  <meta property="og:description" content="Mở thẳng app Roblox (VNG &amp; Global) vào Private Server hoặc Join bạn bè, bỏ qua bước tải roblox.com." />
+  <meta property="og:image" content="https://j7x69.github.io/rbxvng-psfix/assets/bg.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0b0e14" />
   <link rel="stylesheet" href="./assets/tokens.css" />
   <style>
@@ -33,6 +44,10 @@
       overflow-x: clip;
     }
 
+    body.modal-open {
+      overflow: hidden;
+    }
+
     body::before { display: none; }
 
     /* Locked to 100lvh so mobile URL bar hide/show NEVER resizes or zooms the wallpaper */
@@ -45,16 +60,8 @@
       height: 100lvh;
       z-index: 0;
       pointer-events: none;
-      background: #070a12 url("./bg.jpg") center 42% / cover no-repeat;
+      background: #070a12 url("./assets/bg.jpg") center 42% / cover no-repeat;
       transform: translateZ(0);
-    }
-
-    @media (hover: none), (pointer: coarse) {
-      .glass-clear {
-        background-color: rgba(20, 24, 34, 0.34);
-        -webkit-backdrop-filter: saturate(175%) blur(18px);
-        backdrop-filter: saturate(175%) blur(18px);
-      }
     }
 
     #wallpaper::after {
@@ -113,6 +120,10 @@
       background: var(--sys-green);
     }
 
+    .status-dot.is-error {
+      background: var(--sys-red);
+    }
+
     .mode-tag {
       font-size: var(--t-caption-1);
       line-height: var(--lh-caption-1);
@@ -128,6 +139,7 @@
       font-weight: 600;
       letter-spacing: var(--tr-title);
       color: var(--label);
+      overflow-wrap: anywhere;
     }
 
     .subtitle {
@@ -188,8 +200,20 @@
                   opacity var(--dur-fast) var(--ease-out);
     }
 
-    .btn-pill:active {
+    .btn-pill:active:not([aria-disabled="true"]):not(:disabled) {
       transform: scale(0.965);
+    }
+
+    .btn-pill[aria-disabled="true"],
+    .btn-pill:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-compact {
+      min-height: 44px;
+      font-size: 14px;
     }
 
     .btn-primary {
@@ -200,13 +224,15 @@
         0 8px 22px rgba(10, 132, 255, 0.36);
     }
 
-    .btn-primary:hover { background: var(--tint-hover); }
+    .btn-primary:hover:not([aria-disabled="true"]):not(:disabled) { background: var(--tint-hover); }
 
     .btn-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
+
+    .btn-row[hidden] { display: none; }
 
     .btn-secondary {
       min-height: 44px;
@@ -218,7 +244,7 @@
       box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
     }
 
-    .btn-secondary:hover { background: rgba(255, 255, 255, 0.18); }
+    .btn-secondary:hover:not([aria-disabled="true"]):not(:disabled) { background: rgba(255, 255, 255, 0.18); }
 
     .btn-subtle {
       min-height: 44px;
@@ -230,7 +256,20 @@
       box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
     }
 
-    .btn-subtle:hover { background: rgba(255, 255, 255, 0.14); color: var(--label); }
+    .btn-subtle:hover:not([aria-disabled="true"]):not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--label);
+    }
+
+    .platform-note {
+      margin: -2px 0 0;
+      font-size: var(--t-caption-1);
+      line-height: var(--lh-caption-1);
+      color: rgba(245, 245, 247, 0.68);
+      text-align: center;
+    }
+
+    .platform-note[hidden] { display: none; }
 
     /* Hairline separator (0.5px) */
     .hairline {
@@ -238,6 +277,12 @@
       background: rgba(255, 255, 255, 0.14);
       margin: 16px 0 12px;
     }
+
+    .hairline-tight {
+      margin: 2px 0;
+    }
+
+    .hairline[hidden] { display: none; }
 
     .meta {
       display: flex;
@@ -247,7 +292,11 @@
       font-size: var(--t-caption-1);
       line-height: var(--lh-caption-1);
       color: rgba(245, 245, 247, 0.72);
-      word-break: break-all;
+      overflow-wrap: anywhere;
+    }
+
+    .meta.is-error {
+      color: #FFB4B6;
     }
 
     /* Generator collapsible bar */
@@ -298,6 +347,7 @@
       color: rgba(245, 245, 247, 0.78);
     }
 
+    /* 16px prevents iOS Safari auto-zoom on input focus */
     .field input {
       width: 100%;
       min-height: 44px;
@@ -307,7 +357,7 @@
       background: rgba(14, 16, 22, 0.62);
       color: var(--label);
       font-family: var(--font);
-      font-size: var(--t-subhead);
+      font-size: var(--t-callout);
       outline: none;
       transition: border-color var(--dur-fast) var(--ease-out),
                   background-color var(--dur-fast) var(--ease-out);
@@ -336,7 +386,8 @@
       font-size: var(--t-caption-1);
       line-height: var(--lh-caption-1);
       color: #CBE4FF;
-      word-break: break-all;
+      overflow-wrap: anywhere;
+      user-select: all;
     }
 
     /* Info & visitor counter capsule */
@@ -399,6 +450,8 @@
       padding-top: 2px;
     }
 
+    .counter-box[hidden] { display: none; }
+
     .counter-box img {
       max-width: 100%;
       height: auto;
@@ -411,9 +464,9 @@
       inset: 0;
       z-index: 100;
       display: flex;
-      align-items: center;
-      justify-content: center;
       padding: 20px 16px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       background: rgba(4, 7, 14, 0.72);
       -webkit-backdrop-filter: blur(18px) saturate(140%);
       backdrop-filter: blur(18px) saturate(140%);
@@ -421,18 +474,21 @@
       visibility: hidden;
       pointer-events: none;
       transition: opacity var(--dur-normal) var(--ease-out),
-                  visibility var(--dur-normal) var(--ease-out);
+                  visibility 0s linear var(--dur-normal);
     }
 
     .qr-backdrop.open {
       opacity: 1;
       visibility: visible;
       pointer-events: auto;
+      transition: opacity var(--dur-normal) var(--ease-out),
+                  visibility 0s linear 0s;
     }
 
     .qr-modal {
       width: 100%;
       max-width: 360px;
+      margin: auto;
       border-radius: 28px;
       padding: 18px 18px 20px;
       box-shadow:
@@ -451,7 +507,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .qr-heading {
@@ -464,13 +520,14 @@
     .qr-close {
       display: grid;
       place-items: center;
-      width: 36px;
-      height: 36px;
+      width: 44px;
+      height: 44px;
+      margin: -4px -4px -4px 0;
       border: 0;
       border-radius: var(--r-pill);
       background: rgba(255, 255, 255, 0.14);
       color: var(--label);
-      font-size: 18px;
+      font-size: 20px;
       line-height: 1;
       cursor: pointer;
       transition: background-color var(--dur-fast) var(--ease-out),
@@ -573,12 +630,38 @@
       pointer-events: none;
       transition: opacity var(--dur-normal) var(--ease-out),
                   transform var(--dur-normal) var(--ease-spring);
-      z-index: 99;
+      z-index: 120;
     }
 
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
+    }
+
+    /* Reduce stacked blur passes on touch devices to keep scrolling and modals 60fps */
+    @media (hover: none), (pointer: coarse) {
+      .glass-clear {
+        background-color: rgba(20, 24, 34, 0.34);
+        -webkit-backdrop-filter: saturate(175%) blur(16px);
+        backdrop-filter: saturate(175%) blur(16px);
+      }
+
+      .qr-backdrop {
+        -webkit-backdrop-filter: blur(10px) saturate(120%);
+        backdrop-filter: blur(10px) saturate(120%);
+      }
+
+      .qr-modal {
+        background: rgba(28, 30, 38, 0.88);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .qr-backdrop {
+        background: rgba(4, 7, 14, 0.92);
+      }
     }
   </style>
 </head>
@@ -595,24 +678,25 @@
       data-refract-source="#wallpaper"
     >
       <div class="panel-head">
-        <span class="status-chip"><span class="status-dot"></span>Quick Join</span>
-        <span class="mode-tag" id="modePill">accessCode</span>
+        <span class="status-chip"><span class="status-dot" id="statusDot"></span>Quick Join</span>
+        <span class="mode-tag" id="modePill">Đang kiểm tra</span>
       </div>
 
-      <h1 id="roomTitle">Blox Fruits — Private Server</h1>
+      <h1 id="roomTitle">Đang tải phòng...</h1>
       <p class="subtitle">Mở thẳng app Roblox (VNG &amp; Global), bỏ qua bước tải <code>roblox.com</code>.</p>
 
       <div class="inapp-banner" id="inAppWarn">
-        <strong>Đang mở trong Zalo / Messenger:</strong> Nếu bấm không nhảy vào app, hãy bấm nút <strong>⋮</strong> ở góc phải rồi chọn <strong>Mở bằng trình duyệt (Chrome / Safari)</strong>.
+        <strong>Đang mở trong trình duyệt nội bộ (Zalo, Messenger, TikTok, Instagram, Line):</strong> Nếu bấm không tự chuyển sang app Roblox, hãy mở menu tuỳ chọn của ứng dụng rồi chọn <strong>Mở bằng trình duyệt mặc định (Chrome / Safari)</strong>.
       </div>
 
       <div class="actions">
         <a id="btnAuto" class="btn-pill btn-primary" href="#">Vào game ngay</a>
 
-        <div class="btn-row">
+        <div class="btn-row" id="androidBtnRow">
           <a id="btnVng" class="btn-pill btn-secondary" href="#">Roblox VNG</a>
           <a id="btnGlobal" class="btn-pill btn-secondary" href="#">Roblox Global</a>
         </div>
+        <p class="platform-note" id="platformNote" hidden>Trên iOS và PC, nút <strong>Vào game ngay</strong> dùng <code>roblox://</code> để tự mở bản Roblox đã cài.</p>
 
         <button id="btnCopyDeep" class="btn-pill btn-subtle" type="button">Copy deep link</button>
       </div>
@@ -632,37 +716,37 @@
     >
       <summary>
         <span>Tạo link share cho phòng khác</span>
-        <span class="chev">Mở rộng ▾</span>
+        <span class="chev" id="genChev">Mở rộng ▾</span>
       </summary>
       <div class="drawer-body">
         <div class="field">
           <label for="inRaw">Dán nhanh link Roblox</label>
-          <input id="inRaw" type="text" placeholder="https://www.roblox.com/games/start?placeId=...&accessCode=..." />
+          <input id="inRaw" type="text" autocomplete="off" placeholder="https://www.roblox.com/games/start?placeId=...&amp;accessCode=..." />
         </div>
 
         <div class="row-2">
           <div class="field">
             <label for="inPlace">Place ID</label>
-            <input id="inPlace" type="text" placeholder="2753915549" />
+            <input id="inPlace" type="text" inputmode="numeric" autocomplete="off" placeholder="2753915549" />
           </div>
           <div class="field">
             <label for="inName">Tên phòng</label>
-            <input id="inName" type="text" placeholder="Blox Fruits VIP" />
+            <input id="inName" type="text" maxlength="120" placeholder="Blox Fruits VIP" />
           </div>
         </div>
 
         <div class="field">
           <label for="inCode">Access Code / Link Code / Share Code</label>
-          <input id="inCode" type="text" placeholder="abc08ec5-e319-4784-bc91-..." />
+          <input id="inCode" type="text" autocomplete="off" placeholder="abc08ec5-e319-4784-bc91-..." />
         </div>
 
         <div class="field">
           <label for="inFollow">Hoặc Follow User ID (không cần Place ID)</label>
-          <input id="inFollow" type="text" placeholder="557821399" />
+          <input id="inFollow" type="text" inputmode="numeric" autocomplete="off" placeholder="557821399" />
         </div>
 
         <button id="btnGen" class="btn-pill btn-primary" type="button">Tạo và copy link share</button>
-        <div class="out-box" id="outBox"></div>
+        <div class="out-box" id="outBox" tabindex="0"></div>
       </div>
     </details>
 
@@ -712,19 +796,20 @@
         </a>
       </div>
 
-      <div class="hairline" style="margin: 2px 0;" role="separator"></div>
+      <div class="hairline hairline-tight" id="counterHairline" role="separator"></div>
 
-      <div class="counter-box">
+      <div class="counter-box" id="counterBox">
         <img
+          id="visitorCounter"
           src="https://count.getloli.com/@j7x69-rbxvng-psfix?name=j7x69-rbxvng-psfix&theme=moebooru&padding=7&offset=0&align=top&scale=1&pixelated=1&darkmode=0"
-          alt="Visitor Counter"
+          alt="Lượt truy cập"
           loading="lazy"
         />
       </div>
     </footer>
   </main>
 
-  <div class="qr-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrOwnerName">
+  <div class="qr-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="qrOwnerName">
     <div class="glass glass-text qr-modal">
       <div class="qr-top">
         <span class="qr-heading">Donate qua VietQR</span>
@@ -733,7 +818,7 @@
 
       <div class="qr-card-surface">
         <div class="qr-frame">
-          <img src="./vietqr-code.png" alt="Mã VietQR VU ANH DUC" />
+          <img src="./assets/vietqr-code.png" alt="Mã VietQR VU ANH DUC" />
         </div>
 
         <div class="qr-brand-strip" aria-label="Napas 247, MB Bank, VietQR">
@@ -751,7 +836,7 @@
       </div>
 
       <div class="qr-actions">
-        <a class="btn-pill btn-primary" style="min-height:44px; font-size:14px;" href="./vietqr.png" download="vietqr-vuanhduc.png">Lưu ảnh QR</a>
+        <a class="btn-pill btn-primary btn-compact" href="./assets/vietqr.png" download="vietqr-vuanhduc.png">Lưu ảnh QR</a>
         <button class="btn-pill btn-secondary" id="btnCloseQR2" type="button">Đóng</button>
       </div>
     </div>
@@ -759,257 +844,6 @@
 
   <div class="glass glass-text toast" id="toast" role="status" aria-live="polite">Đã copy</div>
 
-  <script>
-    // Only load SVG displacement refraction on desktop pointers; mobile stays locked 60fps with native GPU backdrop-filter
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      const s = document.createElement("script");
-      s.src = "./assets/refraction.js";
-      s.defer = true;
-      document.body.appendChild(s);
-    }
-  </script>
-  <script>
-    const DEFAULT_ROOM = {
-      name: "Blox Fruits — Private Server",
-      placeId: "2753915549",
-      accessCode: "abc08ec5-e319-4784-bc91-55515786f9a4"
-    };
-
-    const ua = navigator.userAgent || "";
-    const isAndroid = /Android/i.test(ua);
-    const isInApp = /Zalo|FBAN|FBAV|Messenger|Instagram|Line|TikTok|BytedanceWebview/i.test(ua);
-
-    if (isInApp) {
-      document.getElementById("inAppWarn").style.display = "block";
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
-    }
-
-    function getActiveConfig() {
-      const p = new URLSearchParams(window.location.search);
-      const hasParams =
-        p.has("placeId") || p.has("accessCode") || p.has("linkCode") || p.has("code") || p.has("follow");
-
-      if (!hasParams) return { ...DEFAULT_ROOM };
-
-      const hasCustomName = Boolean(p.get("name"));
-      return {
-        name: p.get("name") || "",
-        hasCustomName,
-        placeId: p.get("placeId") || "",
-        accessCode: p.get("accessCode") || "",
-        linkCode: p.get("linkCode") || "",
-        code: p.get("code") || "",
-        type: p.get("type") || "Server",
-        follow: p.get("follow") || ""
-      };
-    }
-
-    function buildPathAndMeta(cfg) {
-      if (cfg.code) {
-        return {
-          modeLabel: "Link mời phòng",
-          fallbackTitle: "Phòng VIP Roblox (sẵn sàng vào)",
-          path: `navigation/share_links?code=${encodeURIComponent(cfg.code)}&type=${encodeURIComponent(cfg.type || "Server")}`,
-          meta: [`Mã chia sẻ: ${cfg.code}`]
-        };
-      }
-      if (cfg.follow) {
-        return {
-          modeLabel: "Join bạn bè",
-          fallbackTitle: "Vào phòng theo bạn bè",
-          path: `experiences/start?followUserId=${encodeURIComponent(cfg.follow)}`,
-          meta: [`User ID: ${cfg.follow}`]
-        };
-      }
-      if (cfg.placeId && cfg.accessCode) {
-        return {
-          modeLabel: "Phòng riêng",
-          fallbackTitle: "Phòng VIP Roblox",
-          path: `experiences/start?placeId=${encodeURIComponent(cfg.placeId)}&accessCode=${encodeURIComponent(cfg.accessCode)}`,
-          meta: [`Place ID: ${cfg.placeId}`, `Access Code: ${cfg.accessCode}`]
-        };
-      }
-      if (cfg.placeId && cfg.linkCode) {
-        return {
-          modeLabel: "Phòng riêng",
-          fallbackTitle: "Phòng VIP Roblox",
-          path: `experiences/start?placeId=${encodeURIComponent(cfg.placeId)}&linkCode=${encodeURIComponent(cfg.linkCode)}`,
-          meta: [`Place ID: ${cfg.placeId}`, `Link Code: ${cfg.linkCode}`]
-        };
-      }
-      return {
-        modeLabel: "Trải nghiệm",
-        fallbackTitle: "Game Roblox",
-        path: `experiences/start?placeId=${encodeURIComponent(cfg.placeId || DEFAULT_ROOM.placeId)}`,
-        meta: [`Place ID: ${cfg.placeId || DEFAULT_ROOM.placeId}`]
-      };
-    }
-
-    async function autoResolveTitle(cfg) {
-      if (cfg.hasCustomName) return;
-      try {
-        if (cfg.follow) {
-          const r = await fetch(`https://users.roproxy.com/v1/users/${encodeURIComponent(cfg.follow)}`);
-          if (!r.ok) return;
-          const u = await r.json();
-          if (u && u.displayName) {
-            const title = `Join theo ${u.displayName} (@${u.name})`;
-            document.getElementById("roomTitle").textContent = title;
-            document.title = `${title} — Roblox Quick Join`;
-          }
-          return;
-        }
-        if (cfg.placeId) {
-          const r1 = await fetch(`https://apis.roproxy.com/universes/v1/places/${encodeURIComponent(cfg.placeId)}/universe`);
-          if (!r1.ok) return;
-          const d1 = await r1.json();
-          if (!d1 || !d1.universeId) return;
-          const r2 = await fetch(`https://games.roproxy.com/v1/games?universeIds=${d1.universeId}`);
-          if (!r2.ok) return;
-          const d2 = await r2.json();
-          const game = d2 && d2.data && d2.data[0];
-          if (game && game.name) {
-            const suffix = (cfg.accessCode || cfg.linkCode) ? " — Private Server" : "";
-            const title = `${game.name}${suffix}`;
-            document.getElementById("roomTitle").textContent = title;
-            document.title = `${title} — Roblox Quick Join`;
-          }
-        }
-      } catch {}
-    }
-
-    function makeUrls(path) {
-      const autoUrl = `roblox://${path}`;
-      const vngUrl = isAndroid
-        ? `intent://${path}#Intent;scheme=roblox;package=com.roblox.client.vnggames;end`
-        : `robloxvng://${path}`;
-      const globalUrl = isAndroid
-        ? `intent://${path}#Intent;scheme=roblox;package=com.roblox.client;end`
-        : `robloxglobal://${path}`;
-      return { autoUrl, vngUrl, globalUrl };
-    }
-
-    const cfg = getActiveConfig();
-    const { modeLabel, fallbackTitle, path, meta } = buildPathAndMeta(cfg);
-    const urls = makeUrls(path);
-
-    const initialTitle = cfg.name || fallbackTitle;
-    document.getElementById("roomTitle").textContent = initialTitle;
-    document.title = `${initialTitle} — Roblox Quick Join`;
-    document.getElementById("modePill").textContent = modeLabel;
-    document.getElementById("btnAuto").href = urls.autoUrl;
-    document.getElementById("btnVng").href = urls.vngUrl;
-    document.getElementById("btnGlobal").href = urls.globalUrl;
-    document.getElementById("metaInfo").innerHTML = meta.map((line) => `<div>${line}</div>`).join("");
-
-    autoResolveTitle(cfg);
-
-    document.getElementById("btnCopyDeep").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(urls.autoUrl);
-        showToast("Đã copy deep link");
-      } catch {
-        prompt("Copy link bên dưới:", urls.autoUrl);
-      }
-    });
-
-    // VietQR modal open/close
-    const qrModal = document.getElementById("qrModal");
-    function openQR() {
-      qrModal.classList.add("open");
-    }
-    function closeQR() {
-      qrModal.classList.remove("open");
-    }
-    document.getElementById("btnVietQR").addEventListener("click", openQR);
-    document.getElementById("btnCloseQR").addEventListener("click", closeQR);
-    document.getElementById("btnCloseQR2").addEventListener("click", closeQR);
-    qrModal.addEventListener("click", (e) => {
-      if (e.target === qrModal) closeQR();
-    });
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && qrModal.classList.contains("open")) closeQR();
-    });
-
-    // Re-compute refraction map when <details> expands/collapses
-    document.getElementById("genDetails").addEventListener("toggle", () => {
-      if (window.LiquidGlassRefraction) {
-        requestAnimationFrame(() => window.LiquidGlassRefraction.refresh());
-      }
-    });
-
-    document.getElementById("inRaw").addEventListener("input", (e) => {
-      const raw = e.target.value.trim();
-      if (!raw) return;
-      try {
-        const u = new URL(raw.startsWith("http") || raw.startsWith("roblox") ? raw : "https://" + raw);
-        const q = u.searchParams;
-        const pathMatch = u.pathname.match(/\/games\/(\d+)/);
-        const placeId = q.get("placeId") || (pathMatch ? pathMatch[1] : "");
-        const accessCode = q.get("accessCode") || "";
-        const linkCode = q.get("privateServerLinkCode") || q.get("linkCode") || "";
-        const shareCode = q.get("code") || "";
-        const follow = q.get("followUserId") || q.get("follow") || "";
-
-        document.getElementById("inPlace").value = placeId;
-        document.getElementById("inCode").value = accessCode || linkCode || shareCode;
-        document.getElementById("inFollow").value = follow;
-      } catch {}
-    });
-
-    document.getElementById("btnGen").addEventListener("click", async () => {
-      const raw = document.getElementById("inRaw").value.trim();
-      const placeId = document.getElementById("inPlace").value.trim();
-      const codeVal = document.getElementById("inCode").value.trim();
-      const follow = document.getElementById("inFollow").value.trim();
-      const name = document.getElementById("inName").value.trim();
-
-      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(codeVal);
-      const out = new URL(window.location.origin + window.location.pathname);
-
-      if (follow) {
-        out.searchParams.set("follow", follow);
-      } else if (isUuid && !placeId) {
-        showToast("Access Code (UUID) bắt buộc phải có Place ID");
-        return;
-      } else if ((raw.includes("/share") || (!placeId && codeVal && !isUuid)) && codeVal) {
-        out.searchParams.set("code", codeVal);
-        out.searchParams.set("type", "Server");
-      } else if (placeId && codeVal) {
-        out.searchParams.set("placeId", placeId);
-        out.searchParams.set(isUuid ? "accessCode" : "linkCode", codeVal);
-      } else if (placeId) {
-        out.searchParams.set("placeId", placeId);
-      } else {
-        showToast("Nhập Place ID, Share Code hoặc User ID trước");
-        return;
-      }
-
-      if (name) out.searchParams.set("name", name);
-
-      const finalUrl = out.toString();
-      const outBox = document.getElementById("outBox");
-      outBox.textContent = finalUrl;
-      outBox.style.display = "block";
-
-      if (window.LiquidGlassRefraction) {
-        requestAnimationFrame(() => window.LiquidGlassRefraction.refresh());
-      }
-
-      try {
-        await navigator.clipboard.writeText(finalUrl);
-        showToast("Đã tạo và copy link share");
-      } catch {
-        showToast("Đã tạo link share");
-      }
-    });
-  </script>
+  <script src="./assets/app.js" defer></script>
 </body>
 </html>

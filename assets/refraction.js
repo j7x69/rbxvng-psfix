@@ -169,7 +169,8 @@
     var radius = parseFloat(cs.borderTopLeftRadius) || 0;
     radius = Math.min(radius, w / 2, h / 2);
 
-    var strength = Math.max(0, Math.min(2, readNumber(el, 'data-refract', 1) || 1));
+    var rawStrength = readNumber(el, 'data-refract', 1);
+    var strength = Math.max(0, Math.min(2, rawStrength));
     // The rim band: about half the corner radius, kept to under a third of
     // the short side so the middle of the control stays undistorted.
     var bezel = readNumber(el, 'data-refract-bezel', Math.max(8, Math.min(20, radius * 0.5 || 12)));
@@ -259,7 +260,6 @@
   /* ---- mirror mode -------------------------------------------------------- */
 
   var mirrors = new Set();
-  var syncing = false;
 
   function buildMirror(el) {
     var src = sourceOf(el);
@@ -273,10 +273,20 @@
     bend.className = 'lg-refract-bend';
     box.appendChild(bend);
     var copy = src.cloneNode(true);
-    // No duplicate ids, no nested glass, nothing focusable in the copy.
+    // No duplicate ids, no nested glass, nothing active/focusable in the copy.
     copy.removeAttribute('id');
-    copy.querySelectorAll('[id]').forEach(function (n) { n.removeAttribute('id'); });
-    copy.querySelectorAll('[data-refract]').forEach(function (n) { n.remove(); });
+    copy.querySelectorAll('script, iframe, object, embed, [data-refract]').forEach(function (n) { n.remove(); });
+    copy.querySelectorAll('*').forEach(function (n) {
+      n.removeAttribute('id');
+      Array.from(n.attributes).forEach(function (attr) {
+        if (/^on/i.test(attr.name)) n.removeAttribute(attr.name);
+      });
+    });
+    if (copy.attributes) {
+      Array.from(copy.attributes).forEach(function (attr) {
+        if (/^on/i.test(attr.name)) copy.removeAttribute(attr.name);
+      });
+    }
     copy.querySelectorAll('a, button, input, select, textarea, [tabindex]').forEach(function (n) {
       n.setAttribute('tabindex', '-1');
     });
@@ -321,17 +331,30 @@
     }
   }
 
+  var syncQueued = false;
+  var syncListenersBound = false;
+
+  function syncAllMirrors() {
+    syncQueued = false;
+    mirrors.forEach(function (el) {
+      var st = observed.get(el);
+      if (st && st.mirror) syncMirror(el, st.mirror);
+    });
+  }
+
+  function scheduleSync() {
+    if (!mirrors.size || syncQueued) return;
+    syncQueued = true;
+    requestAnimationFrame(syncAllMirrors);
+  }
+
   function startSync() {
-    if (syncing) return;
-    syncing = true;
-    (function frame() {
-      if (!mirrors.size) { syncing = false; return; }
-      mirrors.forEach(function (el) {
-        var st = observed.get(el);
-        if (st && st.mirror) syncMirror(el, st.mirror);
-      });
-      requestAnimationFrame(frame);
-    })();
+    if (!syncListenersBound) {
+      syncListenersBound = true;
+      window.addEventListener('scroll', scheduleSync, { passive: true, capture: true });
+      window.addEventListener('resize', scheduleSync, { passive: true });
+    }
+    scheduleSync();
   }
 
   function remove(el) {
@@ -380,6 +403,7 @@
       }
     });
     document.documentElement.classList.toggle('refraction-on', any);
+    if (mirrors.size) scheduleSync();
   }
 
   /* Which mode an element is using right now: 'backdrop', 'mirror' or null. */
