@@ -1,6 +1,6 @@
 # rbxvng-psfix — Roblox Quick Join
 
-Trang tĩnh mở thẳng app Roblox (**VNG & Global**) vào Private Server hoặc Join bạn bè bằng deep link (`roblox://` / `intent://`), bỏ qua bước tải `roblox.com`.
+Trang tĩnh mở thẳng app Roblox (**VNG & Global**) vào Private Server bằng deep link (`roblox://` / `intent://`), bỏ qua bước tải `roblox.com`.
 
 **Live:** https://j7x69.github.io/rbxvng-psfix/
 
@@ -8,8 +8,8 @@ Trang tĩnh mở thẳng app Roblox (**VNG & Global**) vào Private Server hoặ
 
 ## Tính năng chính
 - **Vào nhanh 1 chạm:** Tự gọi `roblox://` (PC) hoặc chọn riêng **Roblox VNG** / **Roblox Global** qua `intent://` (Android, có fallback về Google Play).
-- **Tự lấy tên game / bạn bè:** Tự tra tên qua `roproxy.com` khi có `placeId` hoặc `follow`. *(Link `/share?code=...` yêu cầu cookie phía server nên hãy nhập thêm ô **Tên phòng** nếu muốn hiển thị tên.)*
-- **Tạo link share ngay trên web:** Dán link Roblox hoặc nhập tay `Place ID` / `Access Code` / `Link Code` / `Share Code` / `Follow User ID`.
+- **Tự lấy tên game:** Tự tra tên qua `roproxy.com` khi có `placeId`. *(Link `/share?code=...` yêu cầu cookie phía server nên hãy nhập thêm ô **Tên phòng** nếu muốn hiển thị tên.)*
+- **Tạo link share ngay trên web:** Dán link Roblox hoặc nhập tay `Place ID` / `Access Code` / `Link Code` / `Share Code`.
 - **Giao diện Liquid Glass:** Khúc xạ viền SVG chỉ chạy trên desktop (`assets/refraction.js`), tự tắt trên thiết bị cảm ứng để cuộn mượt.
 - **Bảo mật:** Có CSP chặt, validate đầu vào, render DOM bằng `textContent` (không dùng `innerHTML`).
 
@@ -19,7 +19,6 @@ Trang tĩnh mở thẳng app Roblox (**VNG & Global**) vào Private Server hoặ
 | **Access Code (từ ADB)** | `?placeId=2753915549&accessCode=<uuid>` | Có |
 | **Link Code (link cũ)** | `?placeId=2753915549&linkCode=<linkCode>` | Có |
 | **Share Link (link mới)** | `?code=<code>&type=Server` | Không |
-| **Join bạn bè** | `?follow=<userId>` | Không |
 | **Tên hiển thị tuỳ chọn** | Thêm `&name=Ten+Phong` | — |
 
 ## Lấy nhanh `placeId` + `accessCode` bằng ADB (Windows)

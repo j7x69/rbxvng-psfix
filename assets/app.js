@@ -4,7 +4,7 @@
   // Keep SVG displacement refraction disabled on touch devices for smooth 60fps scrolling.
   if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
     const s = document.createElement("script");
-    s.src = "./assets/refraction.js?v=20261230a";
+    s.src = "./assets/refraction.js?v=20261230b";
     s.defer = true;
     document.body.appendChild(s);
   }
@@ -16,8 +16,7 @@
     accessCode: "abc08ec5-e319-4784-bc91-55515786f9a4",
     linkCode: "",
     code: "",
-    type: "Server",
-    follow: ""
+    type: "Server"
   };
 
   const DIGITS_RE = /^\d+$/;
@@ -63,7 +62,6 @@
   const elInPlace = document.getElementById("inPlace");
   const elInName = document.getElementById("inName");
   const elInCode = document.getElementById("inCode");
-  const elInFollow = document.getElementById("inFollow");
   const elBtnGen = document.getElementById("btnGen");
   const elOutBox = document.getElementById("outBox");
 
@@ -151,8 +149,7 @@
     const accessCode = read("accessCode");
     const linkCode = read("linkCode");
     const code = read("code");
-    const follow = read("follow");
-    const hasParams = Boolean(placeId || accessCode || linkCode || code || follow);
+    const hasParams = Boolean(placeId || accessCode || linkCode || code);
 
     if (!hasParams) {
       return { ...DEFAULT_ROOM };
@@ -168,8 +165,7 @@
       accessCode,
       linkCode,
       code,
-      type,
-      follow
+      type
     };
   }
 
@@ -200,25 +196,6 @@
         fallbackTitle: "Phòng VIP Roblox (sẵn sàng vào)",
         path: `navigation/share_links?code=${encodeURIComponent(cfg.code)}&type=${encodeURIComponent(shareType)}`,
         meta: [`Mã chia sẻ: ${cfg.code}`, ...(shareType !== "Server" ? [`Loại: ${shareType}`] : [])]
-      };
-    }
-
-    if (cfg.follow) {
-      if (!DIGITS_RE.test(cfg.follow)) {
-        return {
-          valid: false,
-          modeLabel: "Không hợp lệ",
-          fallbackTitle: "User ID không hợp lệ",
-          path: "",
-          meta: [`User ID không hợp lệ: ${cfg.follow}`]
-        };
-      }
-      return {
-        valid: true,
-        modeLabel: "Join bạn bè",
-        fallbackTitle: "Vào phòng theo bạn bè",
-        path: `experiences/start?followUserId=${encodeURIComponent(cfg.follow)}`,
-        meta: [`User ID: ${cfg.follow}`]
       };
     }
 
@@ -309,21 +286,6 @@
 
   async function autoResolveTitle(cfg) {
     if (cfg.hasCustomName) return;
-
-    if (cfg.follow) {
-      if (!DIGITS_RE.test(cfg.follow)) return;
-      const u = await fetchJsonWithTimeout(
-        `https://users.roproxy.com/v1/users/${encodeURIComponent(cfg.follow)}`,
-        RESOLVE_TIMEOUT_MS
-      );
-      if (u && typeof u.displayName === "string" && u.displayName.trim()) {
-        const handle = typeof u.name === "string" && u.name.trim() ? ` (@${u.name.trim()})` : "";
-        const title = `Join theo ${u.displayName.trim()}${handle}`;
-        elRoomTitle.textContent = title;
-        document.title = `${title} — Roblox Quick Join`;
-      }
-      return;
-    }
 
     if (cfg.placeId && DIGITS_RE.test(cfg.placeId)) {
       const d1 = await fetchJsonWithTimeout(
@@ -553,7 +515,7 @@
     refreshRefraction();
   });
 
-  // Explicit generator state so manual edits never keep stale /share or follow values
+  // Explicit generator state so manual edits never keep stale /share values
   const genState = {
     isShareLink: false,
     shareType: "Server"
@@ -584,7 +546,6 @@
     if (!raw) {
       elInPlace.value = "";
       elInCode.value = "";
-      elInFollow.value = "";
       resetGenState();
       return;
     }
@@ -598,23 +559,14 @@
     const accessCode = (q.get("accessCode") || "").trim();
     const linkCode = (q.get("privateServerLinkCode") || q.get("linkCode") || "").trim();
     const shareCode = (q.get("code") || "").trim();
-    const follow = (q.get("followUserId") || q.get("follow") || "").trim();
     const rawType = (q.get("type") || "").trim();
     const isSharePath = /\/share(_links)?(\/|$)/i.test(u.pathname);
 
     resetGenState();
 
-    if (follow) {
-      elInFollow.value = follow;
-      elInPlace.value = "";
-      elInCode.value = "";
-      return;
-    }
-
     if (isSharePath && shareCode) {
       elInPlace.value = "";
       elInCode.value = shareCode;
-      elInFollow.value = "";
       genState.isShareLink = true;
       genState.shareType = rawType && SAFE_TOKEN_RE.test(rawType) ? rawType : "Server";
       return;
@@ -622,12 +574,10 @@
 
     elInPlace.value = placeId;
     elInCode.value = accessCode || linkCode || shareCode;
-    elInFollow.value = "";
   });
 
   elInPlace.addEventListener("input", () => {
     if (elInPlace.value.trim()) {
-      elInFollow.value = "";
       resetGenState();
     }
   });
@@ -635,7 +585,6 @@
   elInCode.addEventListener("input", () => {
     const val = elInCode.value.trim();
     if (val) {
-      elInFollow.value = "";
       if (UUID_RE.test(val)) {
         resetGenState();
       }
@@ -644,18 +593,9 @@
     }
   });
 
-  elInFollow.addEventListener("input", () => {
-    if (elInFollow.value.trim()) {
-      elInPlace.value = "";
-      elInCode.value = "";
-      resetGenState();
-    }
-  });
-
   elBtnGen.addEventListener("click", () => {
     const placeId = elInPlace.value.trim();
     const codeVal = elInCode.value.trim();
-    const follow = elInFollow.value.trim();
     const name = elInName.value.trim().slice(0, 120);
     const isUuid = UUID_RE.test(codeVal);
 
@@ -663,13 +603,7 @@
     out.search = "";
     out.hash = "";
 
-    if (follow) {
-      if (!DIGITS_RE.test(follow)) {
-        showToast("User ID chỉ được chứa chữ số");
-        return;
-      }
-      out.searchParams.set("follow", follow);
-    } else if (isUuid && !placeId) {
+    if (isUuid && !placeId) {
       showToast("Access Code (UUID) bắt buộc phải có Place ID");
       return;
     } else if (codeVal && (genState.isShareLink || (!placeId && !isUuid))) {
@@ -697,7 +631,7 @@
       }
       out.searchParams.set("placeId", placeId);
     } else {
-      showToast("Nhập Place ID, Share Code hoặc User ID trước");
+      showToast("Nhập Place ID hoặc Share Code trước");
       return;
     }
 
